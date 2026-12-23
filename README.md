@@ -35,7 +35,7 @@ Puis `git add -A`, `git commit`, `git push`. GitHub met le site à jour en une m
 | `art` | les pinceaux qui ont peint les images, et les originaux dans `art/masters` |
 | `docs` | le site construit, publié par GitHub Pages (ne pas modifier à la main) |
 
-Sans WebGL2, ou si l'appareil demande moins d'animations, la marche devient une suite de pages illustrées avec les mêmes textes.
+Sans WebGL2, si l'appareil demande moins d'animations ou s'il est trop lent, la marche devient une suite de pages illustrées avec les mêmes textes.
 
 Les vues fixes se refont en ouvrant `art/stills.html?v=<vue>` dans un navigateur, par exemple `?v=week1`.
 
