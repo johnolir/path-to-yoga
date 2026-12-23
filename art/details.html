@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>…</title><canvas id="c"></canvas>
 <script type="module">
 // Détails peints : ?d=branch (la branche des commentaires), mark-green|mark-blue|mark-red (pierre balisée),
-// sign|sign-on (bras de poteau indicateur), post (le poteau), wipe (masque : aquarelle à gauche, papier nu à droite), portrait (masque de la grande photo).
+// sign|sign-on (bras de poteau indicateur), post (le poteau), wipe (masque : aquarelle à gauche, papier nu à droite), portrait (masque de la grande photo), bales (deux ballots de foin).
 import { Sheet, fbm, vnoise } from './paint.js';
 import { TAU, strokes } from './strokes.js';
 const d = new URLSearchParams(location.search).get('d'), c = document.getElementById('c');
@@ -31,6 +31,27 @@ if (d === 'branch') {
   const { R, line } = strokes(57), s = new Sheet(84, 1100, 63);
   s.wash(g => { g.beginPath(); g.moveTo(20, 1096); g.lineTo(22, 40); g.lineTo(42, 8); g.lineTo(63, 38); g.lineTo(66, 1096); g.fill(); }, { color: '#b58a6c', density: .95, edge: 1, edgeR: 4, warp: 5, warpF: .02, mottle: .9 });
   s.wash(g => { for (let i = 0; i < 8; i++) line(g, Array.from({ length: 26 }, (_, k) => [26 + i * 5 + Math.sin(k * .6 + i * 2) * 2, 46 + k * 42]), 2 + R() * 2, 1.4); }, { color: '#6b4c4a', density: .42, edge: .4, warp: 3 });
+  show(s);
+} else if (d === 'bales') {
+  // deux cases de 256 : un ballot de trois quarts, un ballot presque de face
+  const { R, line, blob } = strokes(83), s = new Sheet(512, 256, 91), oval = (g, x, y, rx, ry) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  const BALES = [{ x: 158, y: 146, rx: 74, ry: 98, dx: -72 }, { x: 392, y: 144, rx: 92, ry: 100, dx: -26 }];
+  const body = (g, b, k = 1) => { oval(g, b.x + b.dx, b.y + 1, b.rx * k, b.ry * k); g.fillRect(b.x + b.dx, b.y - b.ry * k, -b.dx, b.ry * 2 * k); oval(g, b.x, b.y, b.rx * k, b.ry * k); };
+  // brins de paille couchés dans le sens de l'enroulement
+  const straw = (n, k0, k1, l0, l1, w) => g => BALES.forEach(b => { for (let i = 0; i < n; i++) { const a = R() * TAU, k = Math.sqrt(k0 * k0 + R() * (k1 * k1 - k0 * k0)), da = (l0 + R() * (l1 - l0)) / (b.rx * Math.max(k, .2)), tilt = (R() - .5) * .07; line(g, [0, .5, 1].map(u => [b.x + Math.cos(a + da * u) * b.rx * (k + tilt * u), b.y + Math.sin(a + da * u) * b.ry * (k + tilt * u)]), w, w * .6); } });
+  const side = (n, w) => g => BALES.forEach(b => { for (let i = 0; i < n; i++) { const x = b.x + b.dx * (.08 + R() * .92), a = Math.PI * (.6 + R() * .72), da = .1 + R() * .25; line(g, [0, .5, 1].map(u => [x + Math.cos(a + da * u) * b.rx * .97 + (R() - .5), b.y + Math.sin(a + da * u) * b.ry * .97]), w, w * .6); } });
+  const fringe = n => g => BALES.forEach(b => { for (let i = 0; i < n; i++) { const a = R() * TAU, x = b.x + (Math.cos(a) < 0 ? b.dx : 0) + Math.cos(a) * b.rx * .97, y = b.y + Math.sin(a) * b.ry * .97, t = a + (R() < .5 ? 1 : -1) * (.7 + R() * .8), l = 6 + R() * 12; line(g, [[x, y], [x + Math.cos(t) * l, y + Math.sin(t) * l]], 1.7, .7); } });
+  s.wash(fringe(150), { color: '#d9a44c', density: .85, edge: .5, edgeR: 1, warp: 1.5 });
+  s.wash(g => BALES.forEach(b => body(g, b, .98)), { color: '#ecc069', density: .9, edge: .7, edgeR: 4, warp: 4, warpF: .06, mottle: .9 });
+  s.wash(g => BALES.forEach(b => { g.save(); g.beginPath(); g.rect(0, 0, b.x + b.rx * .3, 256); g.clip(); body(g, b, .96); g.globalCompositeOperation = 'destination-out'; oval(g, b.x, b.y, b.rx, b.ry); g.restore(); }), { color: '#bf8a48', density: .5, edge: .35, edgeR: 4, warp: 7, mottle: 1, cover: 0 });
+  s.wash(g => BALES.forEach(b => { g.save(); g.beginPath(); g.rect(0, b.y + b.ry * .42, 512, 256); g.clip(); body(g, b, .94); g.restore(); }), { color: '#a26f4e', density: .42, soft: 7, edge: .1, warp: 7, mottle: .8, cover: 0 });
+  s.wash(side(110, 1.5), { color: '#8f6236', density: .5, edge: .3, edgeR: 1, warp: 1.5, cover: 0 });
+  s.wash(straw(300, .12, .97, 12, 34, 1.5), { color: '#b67f38', density: .62, edge: .3, edgeR: 1, warp: 1.5, cover: 0 });
+  s.wash(straw(110, .06, .95, 10, 26, 1.9), { color: '#7d5230', density: .5, edge: .3, edgeR: 1, warp: 1.5, cover: 0 });
+  s.wash(g => BALES.forEach(b => blob(g, b.x + 2, b.y + 2, 8, .6)), { color: '#7d5230', density: .6, edge: .4, warp: 4, cover: 0 });
+  s.wash(straw(170, .1, .97, 8, 22, 1.6), { color: '#fff3cd', density: .12, lift: .8, edge: .2, edgeR: 1, warp: 1, cover: 0 });
+  s.wash(side(40, 1.4), { color: '#fbe3ab', density: .15, lift: .6, edge: .2, edgeR: 1, warp: 1, cover: 0 });
+  s.wash(g => BALES.forEach(b => { for (let i = 0; i < 46; i++) { const x = b.x + b.dx - b.rx * .9 + R() * (b.rx * 1.8 - b.dx), y = b.y + b.ry * (.95 + R() * .09), l = 9 + R() * 15, a = (R() - .5) * 1.2 + (R() < .5 ? 0 : Math.PI); line(g, [[x, y], [x + Math.cos(a) * l, y + Math.sin(a) * l * .5]], 1.8, .8); } }), { color: '#c08a3e', density: .9, edge: .5, edgeR: 1, warp: 1 });
   show(s);
 } else if (d === 'wipe-up') {
   // comme wipe, mais la peinture monte du bas

@@ -9,6 +9,10 @@ const cell = i => uv((i % 8) * 256, 1024 + (i >> 3) * 256, 256, 256);
 const PLANT = 0, BLOSSOM = 1, DRIFT = 2, STANDING = 3, HANGING = 5;
 export const CELLS = { stork: uv(0, 1536, 256, 512), fly: [uv(256, 1536, 256, 256), uv(256, 1792, 256, 256)], charm: uv(1024, 1536, 256, 512), roll: uv(1792, 1792, 256, 128) };
 
+// « йога на бали » : les ballots de foin de sa vidéo Rz9UR81sqdQ
+export const BALES = [[25.2, 5, 14, 2], [29.6, -4.3, 15, 2.1], [34.6, 5.4, 15, 2], [41.5, -5.6, 14, 2.1], [45, 6.4, 14, 2]]
+  .map(([s, dx, cell, size]) => ({ tex: 'extras', uv: [(cell % 4) / 4, .75, (cell % 4 + 1) / 4, 1], s, dx, w: size, h: size, foot: .04 }));
+
 // à l'arrêt « Спрете за миг », rien ne pousse devant la chienne
 const onTifa = e => e.kind === PLANT && e.s > 86.5 && e.s < 91.3 && e.data[0] - pathX(e.s) > -3 && e.data[0] - pathX(e.s) < -.8;
 

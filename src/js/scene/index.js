@@ -2,7 +2,7 @@
 import { cross, dot, mix, mul, norm, smooth, sub } from './math.js';
 import { FIRST_MAT, LAST_MAT_S, SEASONS, TREE_S, ground, pathX } from './relief.js';
 import { attribute, buffer, imageTexture, noiseTexture, program, vertexArray } from './gl.js';
-import { CELLS, plant } from './planting.js';
+import { BALES, CELLS, plant } from './planting.js';
 import { buildTree } from './tree.js';
 import { lightAt } from './light.js';
 import * as GLSL from './shaders.js';
@@ -167,12 +167,15 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
       draw.sprite({ ...shared, uA: 1, uBloom: mix(.62, 1.05, smooth(.1, .8, u)) + (v.bloom ?? 0), uBreath: v.breath ?? 0, uGrow: [mix(46, 48, u), mix(24, 26, u)], uFall: v.fall ?? [0, 0, 0] });
       gl.bindVertexArray(spriteVao);
       drawMoving(tex.atlas, storks(v, u));
-      const split = walker ? depths.findIndex(s => s < walker.s) : 0, cut = split < 0 ? list.length : split;
-      drawStatic(tex.atlas, plants, 0, cut);
-      if (v.charm) drawMoving(tex.extras ?? tex.atlas, [[tree.hooks[0][0], tree.hooks[0][1] + .1, tree.hooks[0][2] + .5, ...(tex.extras ? [1.7 * v.charm, 1.7 * v.charm, .5, .5, .75, .75] : [.95 * v.charm, 1.9 * v.charm, ...CELLS.charm]), .2, .3, 0, 5, 1, 1, 1, 1]]);
-      if ((v.unroll ?? 1) < 1) drawMoving(tex.atlas, [roll(unrolled, v.unroll)]);
-      for (const p of v.people ?? []) drawMoving(tex[p.tex], [person(p)]);
-      drawStatic(tex.atlas, plants, cut, list.length);
+      // du plus loin au plus près : ce qui bouge passe derrière les plantes qui sont devant
+      let from = 0;
+      for (const { s, tex: name, row } of things(v, unrolled)) {
+        const next = depths.findIndex(d => d < s), to = next < 0 ? list.length : next;
+        drawStatic(tex.atlas, plants, from, to);
+        drawMoving(tex[name], [row]);
+        from = to;
+      }
+      drawStatic(tex.atlas, plants, from, list.length);
       drawStatic(tex.atlas, drifting, 0, drift.length);
 
       gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
@@ -181,10 +184,21 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
       gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };
+  function things(v, unrolled) {
+    const all = [...(tex.extras ? BALES : []), ...(v.people ?? [])].map(p => ({ s: p.s, tex: p.tex, row: person(p) }));
+    if (v.charm) all.push(charm(v.charm));
+    if ((v.unroll ?? 1) < 1) all.push(roll(unrolled, v.unroll));
+    return all.sort((a, b) => b.s - a.s);
+  }
+  // la martenitsa que la visiteuse a nouée
+  function charm(size) {
+    const [x, y, z] = tree.hooks[0], look = tex.extras ? [1.7 * size, 1.7 * size, .5, .5, .75, .75] : [.95 * size, 1.9 * size, ...CELLS.charm];
+    return { s: -z - .5, tex: tex.extras ? 'extras' : 'atlas', row: [x, y + .1, z + .5, ...look, .2, .3, 0, 5, 1, 1, 1, 1] };
+  }
   // le tapis encore roulé, qui rétrécit en se déroulant
   function roll(at, t) {
     const s = min(at, FIRST_MAT[1]), h = mix(.62, .1, t);
-    return [pathX(s), ground(pathX(s), s) - .02, -s, 2.06, h, ...CELLS.roll, 0, 0, 1 - smooth(.86, 1, t), 4, 1, 1, 1, 1];
+    return { s, tex: 'atlas', row: [pathX(s), ground(pathX(s), s) - .02, -s, 2.06, h, ...CELLS.roll, 0, 0, 1 - smooth(.86, 1, t), 4, 1, 1, 1, 1] };
   }
   return scene;
 }

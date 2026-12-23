@@ -34,7 +34,7 @@ export async function startWalk(root, base) {
   const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, swing: 0, swingSpeed: 0, slow: 0, frames: 0, charm: 0, charmTo: 0, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   function measure() {
-    view.w = stage.clientWidth; view.h = stage.clientHeight; view.tall = view.w <= 960;
+    view.w = stage.clientWidth; view.h = stage.clientHeight; view.tall = view.w <= 960 && view.h > view.w;
     const s = Math.min(devicePixelRatio || 1, 1.5) * view.scale;
     scene.resize(view.w * s, view.h * s);
     view.unit = s;
@@ -49,7 +49,7 @@ export async function startWalk(root, base) {
       const end = Math.min(box.b / h + .06, .74), c = mix(-.2, end, e);
       return { cut: [0, -1, c - 1], shift: [0, -end * .92 * e], zoom: mix(1, (1 - end) * (STOPS[i].near ?? 1.55), e), wipe: `linear-gradient(to bottom, #000 ${(c * h - 70).toFixed(0)}px, #0000 ${(c * h - 10).toFixed(0)}px)`, box };
     }
-    const end = right ? 1 - box.l / w + .065 : box.r / w + .065, c = mix(-.2, end, e), x = c * w;
+    const gap = Math.max(.065, 105 / w), end = right ? 1 - box.l / w + gap : box.r / w + gap, c = mix(-.2, end, e), x = c * w;
     return right
       ? { cut: [-1, 0, c - 1], shift: [-.8 * end * e, 0], wipe: `linear-gradient(to left, #000 ${(x - (w - box.r) - 90).toFixed(0)}px, #0000 ${(x - (w - box.r) - 20).toFixed(0)}px)` }
       : { cut: [1, 0, c], shift: [.8 * end * e, 0], wipe: `linear-gradient(to right, #000 ${(x - box.l - 90).toFixed(0)}px, #0000 ${(x - box.l - 20).toFixed(0)}px)` };
