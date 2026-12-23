@@ -190,10 +190,10 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
     if ((v.unroll ?? 1) < 1) all.push(roll(unrolled, v.unroll));
     return all.sort((a, b) => b.s - a.s);
   }
-  // la martenitsa que la visiteuse a nouée
+  // la martenitsa que la visiteuse a nouée : devant toutes les fleurs, elle doit se voir
   function charm(size) {
     const [x, y, z] = tree.hooks[0], look = tex.extras ? [1.7 * size, 1.7 * size, .5, .5, .75, .75] : [.95 * size, 1.9 * size, ...CELLS.charm];
-    return { s: -z - .5, tex: tex.extras ? 'extras' : 'atlas', row: [x, y + .1, z + .5, ...look, .2, .3, 0, 5, 1, 1, 1, 1] };
+    return { s: -Infinity, tex: tex.extras ? 'extras' : 'atlas', row: [x, y + .1, z + .5, ...look, .2, .3, 0, 5, 1, 1, 1, 1] };
   }
   // le tapis encore roulé, qui rétrécit en se déroulant
   function roll(at, t) {

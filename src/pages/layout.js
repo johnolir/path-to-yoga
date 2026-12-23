@@ -15,7 +15,7 @@ function header(t, { home, other }, page) {
 <a class="skip" href="#main">${t.skip}</a>
 <header class="header" data-header>
   <a class="logo" href="${page === 'home' ? '#top' : home}" aria-label="${esc(t.brand)}"><span class="logo-ink"></span></a>
-  <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav" data-menu><span>${t.menu}</span></button>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="nav" data-menu><span class="when-closed">${t.menu}</span><span class="when-open">${t.player.close}</span></button>
   <nav class="nav" id="nav" aria-label="${esc(t.navLabel)}">
     <a href="${at('#practice')}">${t.nav.practice}</a>
     <a href="${at('#trails')}">${t.nav.trails}</a>

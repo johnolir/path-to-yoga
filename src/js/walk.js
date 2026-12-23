@@ -117,7 +117,7 @@ export async function startWalk(root, base) {
     scene.draw({
       s: st.s, time, unit: view.unit, aim: st.aim, foot: STOPS[st.active].at && { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: st.open[st.active] }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, time),
       reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(time * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * .6,
-      pointer: now.pointer, charm: now.charm > .01 ? now.charm : 0, bloom: now.charm * .06,
+      pointer: now.pointer, charm: now.charm > .01 ? now.charm * (view.tall ? 2 : 1.15) : 0, bloom: now.charm * .06,
     });
     paintTexts(st, main, breath);
     swingThread(st, now.p - before, dt);
