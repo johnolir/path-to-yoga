@@ -3,7 +3,7 @@
 .stop { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); padding-block: clamp(2.5rem, 6vw, 5rem); width: min(100% - 2 * var(--gutter), 78rem); margin-inline: auto; align-items: center; }
 .stop-text > * + * { margin-top: 1.1rem; }
 .stop-text h1, .stop-text h2 { font-size: var(--step-3); }
-.stop-start h1 { font-size: clamp(2.5rem, 1.2rem + 3.9vw, 5.2rem); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
+.stop-start h1 { font-size: clamp(2.1rem, min(1.2rem + 3.9vw, 8.6svh), 5.2rem); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
 .stop-text .when { font-size: var(--step--1); font-weight: 600; color: var(--ink-soft); }
 .stop-text h2 + .when { margin-top: .5rem; }
 .stop-text .actions { display: flex; flex-wrap: wrap; gap: .9rem 1.4rem; margin-top: 1.8rem; }
@@ -71,8 +71,14 @@
 }
 @media (max-height: 25rem) and (orientation: landscape) {
   .is-live .stop-text .when { display: none; }
+  .stop-start h1 { font-size: 1.75rem; }
+  .is-live .stop-start .lead { font-size: 1rem; line-height: 1.3; }
+  .is-live .stop-text .actions { margin-top: .4rem; }
+  .is-live .stop-text .button { min-height: 2.5rem; }
   .is-live .stop-tree .stop-text { width: 54vw; }
-  .words { gap: .35rem .4rem; }
+  .words { gap: .3rem .4rem; }
+  .words legend { margin-bottom: .2rem; }
+  .words span { padding: .2rem .7rem .3rem; }
 }
 @media (max-width: 60rem) and (orientation: portrait) {
   .is-live .stop, .is-live .stop[data-side=right] { align-items: flex-start; justify-content: flex-start; padding: 5rem var(--gutter) 0; }
@@ -87,4 +93,21 @@
   .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
   .thread img { width: 4rem; margin-left: -2rem; }
   .is-live .saying { top: 17svh; padding-inline: var(--gutter) 3.5rem; text-align: left; font-size: var(--step-2); }
+}
+/* petits téléphones : le texte se resserre pour laisser sa place au paysage */
+@media (max-width: 60rem) and (max-height: 46rem) and (orientation: portrait) {
+  .is-live .stop, .is-live .stop[data-side=right] { padding-top: 4.2rem; }
+  .is-live .stop-start h1 { font-size: clamp(2rem, 9.6vw, 2.5rem); }
+  .is-live .stop-text h2 { font-size: 1.9rem; }
+  .is-live .stop-text h2 + .when { margin-top: .2rem; }
+  .is-live .stop-text > * + * { margin-top: .55rem; }
+  .is-live .stop-text p { font-size: 1.0625rem; line-height: 1.42; }
+  .is-live .stop-text .when, .is-live .stop-text small { font-size: 1rem; }
+  .is-live .stop-text blockquote p { font-size: 1.1875rem; line-height: 1.3; }
+  .is-live .stop-text .actions { margin-top: .6rem; gap: .4rem 1rem; }
+  .is-live .stop-text .button { min-height: 2.75rem; }
+  .is-live .breath-guide { font-size: 1.5rem; }
+  .words { gap: .4rem; }
+  .words legend { margin-bottom: .4rem; }
+  .words span { padding: .4rem .8rem .5rem; font-size: 1.0625rem; }
 }

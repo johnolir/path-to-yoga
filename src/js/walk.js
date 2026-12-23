@@ -46,7 +46,7 @@ export async function startWalk(root, base) {
   function clearing(i, amount) {
     const { w, h, tall, boxes } = view, box = boxes[i], right = STOPS[i].side === 'right', e = amount;
     if (tall) {
-      const end = Math.min(box.b / h + .06, .74), c = mix(-.2, end, e);
+      const end = Math.min(box.b / h + .06, .82), c = mix(-.2, end, e);
       return { cut: [0, -1, c - 1], shift: [0, -end * .92 * e], zoom: mix(1, (1 - end) * (STOPS[i].near ?? 1.55), e), wipe: `linear-gradient(to bottom, #000 ${(c * h - 70).toFixed(0)}px, #0000 ${(c * h - 10).toFixed(0)}px)`, box };
     }
     const gap = Math.max(.065, 105 / w), end = right ? 1 - box.l / w + gap : box.r / w + gap, c = mix(-.2, end, e), x = c * w;

@@ -33,7 +33,7 @@ const along = (g, lift = 0) => ridge.forEach(([x, y, peak], i) => {
   g.bezierCurveTo(p[0] + dx * a, p[1] + lift + (p[2] ? (y - p[1]) * .12 : 0), x - dx * b, y + lift + (peak ? (p[1] - y) * .12 : 0), x, y + lift);
 });
 const crest = (g, lift) => { g.beginPath(); g.moveTo(-80, H + 40); along(g, lift); g.lineTo(W + 80, H + 40); g.closePath(); g.fill(); };
-if (L.sun) sheet.wash(g => blob(g, W * .81, H * .3, 62, .1, 14), { color: L.sun, density: .8, edge: 1.2, edgeR: 4, warp: 4 });
+if (L.sun) sheet.wash(g => blob(g, W * .73, H * .27, 60, .1, 14), { color: L.sun, density: .8, edge: 1.2, edgeR: 4, warp: 4 });
 sheet.wash(g => { g.beginPath(); g.moveTo(-50, H); for (let x = -50; x <= W + 50; x += 30) g.lineTo(x, H * .62 - fbm(x * .0042, 3, L.seed, 3) * H * .42); g.lineTo(W + 50, H); g.fill(); }, { color: L.far, density: .62, edge: .8, edgeR: 6, warp: 7, warpF: .02, mottle: .8, grad: (x, y) => 1.15 - y * .9, lift: .4 });
 sheet.wash(g => crest(g, 0), { color: L.near, density: .85, edge: 1.1, edgeR: 5, warp: 4, warpF: .03, mottle: .9, lift: .85, grad: (x, y) => 1.25 - y * 1.02 });
 sheet.wash(g => { for (const [x, y] of top) { g.beginPath(); g.moveTo(x, y + 3); g.quadraticCurveTo(x + 16, y + 50, x + 26 + R() * 12, y + 118 + R() * 46); g.quadraticCurveTo(x + 4, y + 96, x - 5, y + 60); g.closePath(); g.fill(); } }, { color: L.deep, density: .5, edge: .9, edgeR: 4, warp: 9, warpF: .04, mottle: .8 });

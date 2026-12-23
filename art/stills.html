@@ -33,7 +33,7 @@ const VIEWS = {
   strength: { ...STORY, s: 52.2, aim: look(58.6), people: [pose(1, 58.6)], fall: [0, 1, 0] },
   stork: { ...STORY, s: 67.2, zoom: 1, foot: null, aim: look(NEST.s, pathX(NEST.s) + NEST.dx + .6), people: [walker(16, 74.5)] },
   breath: { ...STORY, s: 84.4, aim: look(91), people: [pose(4, 91), animal(2, 90.8, -1.75)] },
-  tree: { ...STORY, s: 101.4, zoom: 1, foot: { y: .84, weight: 1 }, aim: look(T), people: [animal(1, 107.2, -1.95)], fall: [0, 0, 1], charm: 1 },
+  tree: { ...STORY, s: 101.4, zoom: 1, foot: { y: .84, weight: 1 }, aim: look(T), people: [pose(7, T), animal(1, 107.2, -1.95)], fall: [0, 0, 1] },
 };
 const v = VIEWS[name];
 if (!v) throw new Error('vue inconnue : ' + name + ' ; choix : ' + Object.keys(VIEWS).join(', '));
