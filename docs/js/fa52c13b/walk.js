@@ -12,6 +12,7 @@ const extraCell = c => [(c % 4) / 4, Math.floor(c / 4) / 4, (c % 4) / 4 + .25, M
 const FEET = { wide: .9, tall: .95 };       // où se posent les pieds aux arrêts, en hauteur d'écran
 const MIN_HEIGHT = 300;                     // en dessous (zoom à 400 %), les textes ne tiennent plus : pages illustrées
 const FOLLOW = .85;                         // sur téléphone, la caméra garde la marcheuse dans le cadre
+const SMOOTH = 48, TOO_SLOW = 12, LESS = .7;   // images par seconde ; finesse gardée à chaque essai
 const POSE_METRES = 512 / 235;              // une case de posture fait 512 px, à 235 px par mètre
 
 const picture = src => new Promise((done, fail) => {
@@ -32,7 +33,7 @@ export async function startWalk(root, base) {
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide'), player = document.querySelector('[data-player]');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, frames: 0, span: 0, next: 0, pose: false, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, frames: 0, span: 0, tried: 0, capped: false, next: 0, pose: false, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   for (const [name, file] of [['pose', 'poses'], ['extras', 'extras']]) picture(at(`${file}${size}.webp`)).then(i => { scene.addTexture(name, i); now[name] = true; }, console.warn);
 
@@ -109,7 +110,7 @@ export async function startWalk(root, base) {
   function frame(ms) {
     const time = ms / 1000, dt = clamp(time - now.last || .016, 0, .1), first = !now.start, back = !now.last;
     now.last = time;
-    adapt(dt);
+    if (now.start && time - now.start > 3) adapt(dt);   // les premières secondes, tout se charge encore
     if (now.over) return;
     now.air += now.still ? 0 : dt;            // l'horloge de tout ce qui bouge seul : vent, oiseaux, souffle du soleil
     if (first) now.start = time;
@@ -160,14 +161,16 @@ export async function startWalk(root, base) {
     thread.lastElementChild.style.transform = `rotate(${now.swing.toFixed(2)}deg)`;
   }
 
-  // Si l'appareil peine, on peint moins fin ; s'il n'y arrive toujours pas, pages illustrées.
+  // Si l'appareil peine, on essaie de peindre moins fin. Sans gain, la limite est ailleurs (économie d'énergie) : on rend la finesse.
+  // Et s'il n'y arrive vraiment pas, pages illustrées.
   function adapt(dt) {
     now.frames++; now.span += dt;
     if (now.span < 1.2) return;
-    const fps = now.frames / now.span;
-    now.frames = now.span = 0;
-    if (fps > 27) return;                     // 30 par seconde, c'est l'économie d'énergie : rien à gagner à flouter
-    if (view.scale > .55) { view.scale *= .75; measure(); } else if (fps < 12) giveUp();
+    const fps = now.frames / now.span, before = now.tried;
+    now.frames = now.span = now.tried = 0;
+    if (before && fps < before * 1.15) { now.capped = true; view.scale /= LESS; return measure(); }
+    if (fps > SMOOTH) return;
+    if (view.scale > .55 && !now.capped) { now.tried = fps; view.scale *= LESS; measure(); } else if (fps < TOO_SLOW) giveUp();
   }
 
   const run = () => {
