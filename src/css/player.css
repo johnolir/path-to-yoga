@@ -9,3 +9,9 @@
 .player-actions { display: flex; gap: 1.5rem; align-items: center; }
 .player-actions a, .player-actions button { padding: .5rem 0; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: .08em; }
 .player :focus-visible { outline-color: #ffcfa3; }
+@media (max-height: 34rem) and (orientation: landscape) {
+  .player { width: min(100vw - 1rem, (100svh - 4.2rem) * 16 / 9); }
+  .player-bar { flex-wrap: nowrap; padding: .3rem 1rem .5rem; }
+  .player-bar p:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-actions { flex: none; }
+}

@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>…</title><canvas id="c"></canvas>
 <script type="module">
 // Détails peints : ?d=branch (la branche des commentaires), mark-green|mark-blue|mark-red (pierre balisée),
-// sign|sign-on (bras de poteau indicateur), post (le poteau), wipe (masque : aquarelle à gauche, papier nu à droite), portrait (masque de la grande photo), bales (deux ballots de foin).
+// sign|sign-on (bras de poteau indicateur), post (le poteau), wipe (masque : aquarelle à gauche, papier nu à droite), portrait (masque de la grande photo), bales (deux ballots de foin), play (la marque de lecture).
 import { Sheet, fbm, vnoise } from './paint.js';
 import { TAU, strokes } from './strokes.js';
 const d = new URLSearchParams(location.search).get('d'), c = document.getElementById('c');
@@ -26,6 +26,11 @@ if (d === 'branch') {
   s.wash(g => { for (let i = 0; i < 9; i++) { const y = 26 + i * 9.4 + R() * 4; line(g, Array.from({ length: 12 }, (_, k) => [30 + k * 54, y + Math.sin(k * .9 + i) * 2.4]), 1.6, 1); } }, { color: on ? '#5d0f2a' : '#c98f35', density: .3, edge: .3, warp: 3 });
   s.wash(g => { g.beginPath(); g.moveTo(648, 13); g.lineTo(742, 64); g.lineTo(648, 115); g.closePath(); g.fill(); }, { color: on ? '#f4c257' : '#c4202f', density: 1, edge: 1, edgeR: 3, warp: 4, lift: .95 });
   s.wash(g => dots(g, 2, 36, 64, 4, 30, 3.4, 4.2), { color: '#4a3340', density: 1.2, edge: .4, warp: .6 });
+  show(s);
+} else if (d === 'play') {
+  const { blob } = strokes(33), s = new Sheet(240, 240, 35);
+  s.wash(g => blob(g, 120, 120, 98, .07, 18), { color: '#8e1f42', density: 1.1, edge: 1.1, edgeR: 5, warp: 6, mottle: .7 });
+  s.wash(g => { g.beginPath(); g.moveTo(94, 72); g.lineTo(172, 120); g.lineTo(94, 168); g.closePath(); g.fill(); }, { color: '#fffaf4', density: .5, lift: 1, edge: .2, edgeR: 2, warp: 3 });
   show(s);
 } else if (d === 'post') {
   const { R, line } = strokes(57), s = new Sheet(84, 1100, 63);

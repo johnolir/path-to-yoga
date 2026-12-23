@@ -3,7 +3,7 @@
 .nicole-hero { position: relative; display: flex; align-items: center; min-height: min(58rem, 60vw); }
 .nicole-photo { position: absolute; inset: 0 0 0 auto; width: 57%; -webkit-mask: url(assets/img/portrait.webp) center / 100% 100%; mask: url(assets/img/portrait.webp) center / 100% 100%; }
 .nicole-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; }
-.nicole-text { position: relative; width: min(33rem, 37vw); margin-left: max(var(--gutter), (100vw - 78rem) / 2); }
+.nicole-text { position: relative; width: min(33rem, 37vw); margin-left: var(--edge); }
 .nicole-text > * + * { margin-top: 1.25rem; }
 .nicole-quote { font-size: var(--step-2); font-weight: 560; line-height: 1.16; text-wrap: balance; }
 
@@ -39,3 +39,19 @@
   .diary-february { grid-column: 4 / -1; margin-top: 2rem; }
   .diary-march { margin-top: 2rem; }
 }
+
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  .nicole-photo { aspect-ratio: 16 / 9; }
+  .nicole-photo img { object-position: 50% 45%; }
+  .tifa { grid-column: 1 / 8; }
+  .road { grid-column: 8 / -1; grid-row: 1 / span 2; margin-top: 0; }
+  .road img { aspect-ratio: 4 / 5; }
+  .diary-intro { grid-column: 1 / 8; padding-top: 1rem; }
+  .diary-january { grid-column: 1 / 7; }
+  .diary-february { grid-column: 7 / -1; margin-top: 4rem; }
+  .diary-march { grid-column: 1 / 9; }
+}
+
+/* le papier déchiré qui recouvre la fin d'une grande peinture */
+.nicole, .why { z-index: 1; background: var(--paper); }
+.nicole::before, .why::before { content: ''; position: absolute; inset: -6rem 0 auto; height: 6.1rem; background: var(--paper); transform: scaleY(-1); -webkit-mask: url(assets/img/edge.webp) bottom / 1400px 100% repeat-x; mask: url(assets/img/edge.webp) bottom / 1400px 100% repeat-x; }

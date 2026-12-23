@@ -30,7 +30,10 @@ def pencil(img):
 def night(img):
     h, w = img.shape[:2]
     y = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
-    tint = np.array([.50, .54, .82], np.float32) * (1 - y) + np.array([.24, .28, .55], np.float32) * y
+    tint = np.array([.44, .51, .74], np.float32) * (1 - y) + np.array([.23, .29, .49], np.float32) * y
+    r, g, b = (blur(img[..., c], 2.5) for c in range(3))
+    pink = (np.clip((r - g - .03) * 7, 0, 1) * np.clip((b - g + .02) * 9, 0, 1))[..., None]    # la fleur garde sa couleur
+    tint = tint * (1 - pink) + np.array([.69, .57, .70], np.float32) * (1.05 - .45 * y) * pink
     luma = img.mean(2)
     yy, xx = np.mgrid[0:h, 0:w]
     bright = np.where((luma > .84) & (img[..., 0] - img[..., 2] > .1) & (yy < h * .5), luma, 0)   # la lune est la seule tache claire et chaude du ciel

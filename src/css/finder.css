@@ -19,7 +19,7 @@
 .chips legend { margin-bottom: .55rem; font-weight: 620; }
 .chips label { position: relative; cursor: pointer; }
 .chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.chips span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
+.chips span { display: block; padding: .6rem 1rem .7rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
 .chips label:hover span { border-color: var(--ink); }
 .chips :checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .chips :focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }
@@ -27,6 +27,7 @@
 .check input { appearance: none; flex: none; width: 1.7rem; height: 1.7rem; margin: 0; border: 1.5px solid var(--ink); border-radius: .5rem .65rem .45rem .6rem; display: grid; place-content: center; cursor: pointer; }
 .check input::before { content: ''; width: 1rem; height: 1rem; background: var(--thread); clip-path: polygon(8% 52%, 24% 38%, 42% 60%, 82% 8%, 96% 22%, 44% 94%); transform: scale(0); transition: transform .2s var(--ease); }
 .check input:checked::before { transform: none; }
+.check input[aria-invalid=true] { border-color: var(--thread); box-shadow: 0 0 0 1px var(--thread); }
 
 .finder-status { margin: 1.75rem 0 1rem; color: var(--ink-soft); font-size: var(--step--1); }
 .picks { display: grid; grid-template-columns: 1.75fr 1fr; gap: 1.5rem clamp(1.25rem, 2.5vw, 2.25rem); margin-bottom: 1.5rem; }
@@ -58,6 +59,8 @@
   .arm:nth-of-type(2n + 1) :checked + span::before { background-image: url(assets/img/sign-on.webp); }
   .arm:has(:checked) { transform: none; }
 }
+@media (max-width: 60rem) { .finder-side { scroll-margin-top: 1.5rem; } }
+@media (min-width: 40.01rem) and (max-width: 60rem) { .signpost { width: 30rem; max-width: 100%; justify-self: center; } }
 @media (max-width: 40rem) {
   .picks { grid-template-columns: 1fr; gap: 1.1rem; }
   .pick:first-child img { aspect-ratio: 16 / 10; }

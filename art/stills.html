@@ -11,13 +11,13 @@ const cell = (c, nx, ny) => [(c % nx) / nx, Math.floor(c / nx) / ny, (c % nx + 1
 const M = 512 / 235;
 const pose = (c, s) => ({ tex: 'pose', uv: cell(c, 4, 2), s, w: M, h: M, foot: .035 });
 const animal = (c, s, dx) => ({ tex: 'extras', uv: cell(c, 4, 4), s, dx, w: 1.05, h: 1.05, foot: .03 });
-const walker = (c, s) => ({ tex: 'walk', uv: cell(c, 8, 4), s, w: .975, h: 1.95, foot: .02 });
+const walker = (c, s) => ({ tex: 'walk', uv: cell(c, 8, 4), s, w: .975, h: 1.95, foot: .055 });
 const look = (s, x = pathX(s)) => ({ x, s, weight: .85 });
 const FEET = { y: .9, weight: 1 }, STORY = { w: 1280, h: 800, zoom: 1.2, foot: FEET }, WEEK = { w: 1400, h: 1000, zoom: 1.45, foot: FEET }, T = LAST_MAT_S;
 
 const VIEWS = {
-  night: { w: 2400, h: 1200, s: 96, light: NIGHT, fall: [0, 0, 1], shift: [.34, -.1], charm: 1 },
-  teaser: { w: 1920, h: 1000, s: 84, fall: [0, 0, 0], shift: [.14, -.06] },
+  night: { w: 2400, h: 1200, s: 96, light: NIGHT, sunX: .38, fall: [0, 0, 1], shift: [.34, -.1], charm: 1 },
+  teaser: { w: 1920, h: 1000, s: 84, fall: [0, 0, 0], shift: [-.2, -.06] },
   // la page du cours
   hero: { w: 1920, h: 1080, s: -7.5, shift: [.42, .02], cut: [1, 0, .475], amt: 1, fall: [0, 0, 0] },
   'hero-tall': { w: 900, h: 1100, s: -7.5, shift: [0, 0], cut: [0, -1, -.9], amt: 1, zoom: .95, fall: [0, 0, 0] },

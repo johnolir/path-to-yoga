@@ -6,7 +6,8 @@ export const practices = catalog => catalog.filter(v => v.kind !== 'diary' && v.
 
 // { exact: celles qui répondent à tout, near: les plus proches quand il en manque }
 export function choose(catalog, { need, time = 'any', beginner = false }) {
-  const pool = practices(catalog).filter(v => v.needs.includes(need));
+  // d'abord celles dont c'est le premier but
+  const pool = practices(catalog).filter(v => v.needs.includes(need)).sort((a, b) => a.needs.indexOf(need) - b.needs.indexOf(need));
   // start : pour tous les niveaux, mais Никол la conseille aussi aux débutants
   const suits = v => v.level === 'beginner' ? 2 : v.start ? 1 : 0, easier = (a, b) => beginner ? suits(b) - suits(a) : 0;
   const fits = v => TIMES[time](v.min) && (!beginner || suits(v) > 0);
@@ -17,7 +18,8 @@ export function choose(catalog, { need, time = 'any', beginner = false }) {
 
 export function three(result, page = 0) {
   const list = result.exact.length ? result.exact : result.near.slice(0, 3);
-  return Array.from({ length: Math.min(3, list.length) }, (_, i) => list[(page * 3 + i) % list.length]);
+  const from = page % Math.max(1, Math.ceil(list.length / 3)) * 3;
+  return list.slice(from, from + 3);
 }
 
 export const describe = (v, t) => [t.min(v.min), t.levels[v.level], ...v.gear.map(g => t.gear[g])].filter(Boolean).join(', ');

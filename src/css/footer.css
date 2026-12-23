@@ -1,6 +1,7 @@
 /* La nuit tombe sur le même paysage. */
 .footer { position: relative; isolation: isolate; color: #f7f1f4; background: linear-gradient(#0000 24rem, #1b2145 24rem); margin-top: calc(var(--section) * .4); }
-.footer::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: max(44rem, 49.2vw); background: linear-gradient(#1b214500 62%, #1b2145), url(assets/img/night.webp) 72% 0 / cover no-repeat; -webkit-mask: url(assets/img/torn.webp) top / 1400px 100% repeat-x; mask: url(assets/img/torn.webp) top / 1400px 7rem repeat-x, linear-gradient(#0000 6.9rem, #000 6.9rem); }
+.footer::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: max(44rem, 49.2vw); background: linear-gradient(#1b214500 62%, #1b2145), url(assets/img/night.webp) 72% 0 / cover no-repeat; }
+.footer::after { content: ''; position: absolute; z-index: -1; inset: -1px 0 auto; height: 6.1rem; background: var(--paper); -webkit-mask: url(assets/img/edge.webp) bottom / 1400px 100% repeat-x; mask: url(assets/img/edge.webp) bottom / 1400px 100% repeat-x; }
 .footer .wrap { padding-block: clamp(9rem, 15vw, 15rem) 2.5rem; }
 .footer-namaste { font-size: clamp(4.2rem, 10.5vw, 10rem); font-weight: 560; line-height: .95; letter-spacing: -.03em; color: #ffe3cf; }
 .footer-smile { margin-top: 1rem; font-size: var(--step-2); font-weight: 560; line-height: 1.15; max-width: 20ch; text-wrap: balance; }
@@ -10,4 +11,4 @@
 .footer-links a { display: inline-block; padding-block: .5rem; font-weight: 600; }
 .footer-notes { display: grid; gap: .8rem; font-size: var(--step--1); color: #e2dcec; }
 .footer :focus-visible { outline-color: #ffcfa3; }
-@media (max-width: 60rem) { .footer-row { grid-template-columns: 1fr; margin-top: 15rem; } .footer::before { height: max(40rem, 49.2vw); background-position: 0 0, 68% 0; } }
+@media (max-width: 60rem) { .footer-row { grid-template-columns: 1fr; margin-top: 15rem; } .footer::before { height: max(40rem, 49.2vw); background-position: 0 0, 88% 0; } }

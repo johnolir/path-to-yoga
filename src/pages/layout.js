@@ -5,9 +5,9 @@ export const attrs = o => Object.entries(o).filter(([, v]) => v !== false && v !
 // les guillemets de la langue de la page
 export const quoted = (t, s) => t.lang === 'bg' ? `„${s}“` : `“${s}”`;
 
-// Typographie : un nombre reste avec son unité, et en bulgare un mot d'une lettre ne finit pas une ligne.
-const UNIT = /(\d) (?=(?:мин|min|ч|h|дни|days)(?!\p{L}))/gu, SHORT = /(?<!\p{L})([авикосу]) (?=[\p{L}„])/giu;
-export const tidy = html => html.replace(/<script[\s\S]*?<\/script>|>[^<>]+</g, part => part[0] === '<' ? part : part.replace(UNIT, '$1\u00a0').replace(SHORT, '$1\u00a0'));
+// Typographie : un nombre reste avec son unité ; en bulgare, un mot d'une lettre ne finit pas une ligne et « по-лек » ne se coupe pas.
+const UNIT = /(\d) (?=(?:мин|min|ч|h|дни|days)(?!\p{L}))/gu, SHORT = /(?<!\p{L})([авикосу]) (?=[\p{L}„])/giu, DEGREE = /(?<!\p{L})(по|най)-(?=\p{L})/giu;
+export const tidy = html => html.replace(/<script[\s\S]*?<\/script>|>[^<>]+</g, part => part[0] === '<' ? part : part.replace(UNIT, '$1\u00a0').replace(SHORT, '$1\u00a0').replace(DEGREE, '$1-\u2060'));
 
 // un bouton qui lance une vidéo ; sans JavaScript, c'est un simple lien vers YouTube
 export const play = (id, label, { cls = 'text-link', meta = '', series } = {}) =>

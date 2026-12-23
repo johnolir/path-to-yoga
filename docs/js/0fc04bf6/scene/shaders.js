@@ -36,7 +36,7 @@ void main(){
 export const GROUND_V = HEAD + `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aD;uniform mat4 uVP;out vec3 vP,vN;out vec2 vD;void main(){vP=aP;vN=aN;vD=aD;gl_Position=uVP*vec4(aP,1.);}`;
 
 export const GROUND_F = HEAD + COMMON + `
-in vec3 vP,vN;in vec2 vD;out vec4 o;uniform sampler2D uMat;uniform vec3 uSunD,uWalk,uSeason;uniform float uUnroll;uniform vec2 uLastMat;
+in vec3 vP,vN;in vec2 vD;out vec4 o;uniform sampler2D uMat;uniform vec3 uSunD,uWalk,uSeason;uniform float uUnroll,uLeft;uniform vec2 uLastMat;
 const vec3 LV=vec3(.70,.62,.84),RP=vec3(.96,.84,.36),OC=vec3(.89,.77,.47),WN=vec3(.66,.36,.42),RU=vec3(.82,.50,.32),MN=vec3(.60,.77,.68),PK=vec3(.96,.76,.78);
 vec3 pick(vec4 w,vec3 a,vec3 b,vec3 c,vec3 d){return ab(a)*w.x+ab(b)*w.y+ab(c)*w.z+ab(d)*w.w;}
 void main(){
@@ -72,7 +72,7 @@ void main(){
  vec3 MC=mix(ab(vec3(.87,.67,.47)),ab(vec3(.55,.33,.24)),ln);float md=.86+(f.r-.5)*.5+(c.g-.5)*.35+ln*.5+ss(-.09,-.01,max(ed,1.5-s))*.5;
  PC=mix(PC,MC,mt);pd=mix(pd,md,mt);P=mix(P,PC,pm);dens=mix(dens,pd,pm);dens*=mix(1.,step(s,uUnroll),pm*mt);
  // le tapis sous l'arbre, posé en travers
- {vec2 q=vec2(g.x-uLastMat.x,s-uLastMat.y);q.x+=q.y*.1;vec2 hf=vec2(1.06,.5);float m=ss(.03,-.03,max(abs(q.x)-hf.x,abs(q.y)-hf.y)+(f.r-.5)*.04);
+ {vec2 q=vec2(g.x-uLastMat.x,s-uLastMat.y);q.x+=q.y*.1;vec2 hf=vec2(1.06,.5);float m=ss(.03,-.03,max(abs(q.x)-hf.x,abs(q.y)-hf.y)+(f.r-.5)*.04)*uLeft;
   float l2=texture(uMat,vec2(q.y/hf.y*.5+.5,q.x/hf.x*.36+.45)).r;P=mix(P,mix(ab(vec3(.84,.62,.42)),ab(vec3(.55,.33,.24)),l2),m);
   dens=mix(dens,.95+(f.r-.5)*.4+l2*.4+ss(-.1,-.01,max(abs(q.x)-hf.x,abs(q.y)-hf.y))*.5,m);}
  {vec2 w=vec2(g.x-uWalk.x,s-uWalk.y);w.y+=.45;w.x+=w.y*.55;float sh=exp(-dot(w*vec2(3.2,1.05),w*vec2(3.2,1.05)))*uWalk.z;dens+=.55*sh;P+=ab(uShade)*.3*sh;}
@@ -108,14 +108,14 @@ void main(){
  p+=uR*off.x+up*off.y;
  vU=vec2(mix(iU.x,iU.z,aC.x+.5),mix(iU.w,iU.y,aC.y));vD=distance(p,uCam);
  if(k>2.5&&k<3.5)vT.a*=mix(.42,1.,ss(-4.,14.,uFront-iM.z));
- vF=k;gl_Position=uVP*vec4(p,1.);if(g<.01)gl_Position=vec4(2.,2.,2.,1.);}`;
+ vF=k;gl_Position=uVP*vec4(p,1.);if(k>3.5&&k<4.5){vec4 z=uVP*vec4(p+normalize(uCam-p)*.9,1.);gl_Position.z=z.z/z.w*gl_Position.w;}if(g<.01)gl_Position=vec4(2.,2.,2.,1.);}`;
 
 export const SPRITE_F = HEAD + COMMON + `
 in vec2 vU;in vec4 vT;in float vD,vF,vW,vB;uniform sampler2D uA;out vec4 o;
 void main(){
  vec4 t=texture(uA,vU);if(t.a<.012)discard;
- if(vW<.999){float n=N(vU*2.3).r*.62+N(vU*6.1).g*.38,m=ss(n-.07,n+.07,vW*1.2-.1);t.rgb*=1.-.35*ss(.5,1.,m)*ss(1.,.6,m);t*=m;} // l'eau emporte la peinture
- t*=vT.a*ss(.9,3.,vD)*ss(.015,.13,vB+(N(vU*9.).r-.5)*.05);t.rgb*=vT.rgb*mix(vec3(1.),uLight,.6);
+ if(vW<.999){float n=N(vU*2.3).r*.62+N(vU*6.1).g*.38,m=ss(n*.3,n*.3+.7,vW);t*=m;} // l'eau emporte la peinture
+ t*=vT.a*ss(vF<.5?1.8:.9,vF<.5?4.4:3.,vD)*ss(.03,.30,vB+(N(vU*14.).r-.5)*.26);t.rgb*=vT.rgb*mix(vec3(1.),uLight,.6);
  float mi=1.-exp(-max(0.,vD-14.)*.0095);t.rgb=mix(t.rgb,mix(uMist,PAPER,.25)*t.a,mi*(vF>.5&&vF<1.5?.34:.6));o=t;}`;
 
 export const TRUNK_V = HEAD + `layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aD;uniform mat4 uVP;uniform float uTime;out vec3 vP,vN;out vec2 vD;void main(){vP=aP;vN=aN;vD=aD;vec3 p=aP;p.x+=sin(uTime*.9+aP.y*.4)*.018*aD.y;gl_Position=uVP*vec4(p,1.);}`;
@@ -124,8 +124,9 @@ export const TRUNK_F = HEAD + COMMON + `
 in vec3 vP,vN;in vec2 vD;out vec4 o;uniform vec3 uSunD;
 void main(){
  vec3 V=normalize(uCam-vP),n=normalize(vN);float dist=distance(uCam,vP);vec4 a=N(vec2(vD.x*.8,vP.y*.11)),b=N(vP.xy*.4+vP.z*.3);
- float L=dot(n,uSunD);vec3 A=ab(vec3(.62,.47,.42))*(.66+(a.r-.5)*1.+(b.g-.5)*.5)+ab(uShade)*clamp(.5-L*.8,0.,1.)*.5;
- A*=1.+ss(.45,.05,dot(n,V))*.55;float mi=1.-exp(-max(0.,dist-14.)*.0095);A=mix(A,ab(uMist)*.7,mi*.5);
+ vec4 k=N(vec2(vD.x*2.4+b.r*.35,vP.y*.05+vP.x*.04));float L=dot(n,uSunD)+(b.r-.5)*.55+(a.r-.5)*.25,sh=ss(.34,.26,L);
+ vec3 A=ab(vec3(.66,.50,.44))*(.44+(b.g-.5)*.4+sh*.55+ss(.07,.0,abs(L-.30))*.22)+ab(uShade)*sh*.3+ab(vec3(.40,.28,.27))*ss(.52,.76,k.r)*.26;
+ A*=1.+ss(.45,.05,dot(n,V))*.15;float mi=1.-exp(-max(0.,dist-14.)*.0095);A=mix(A,ab(uMist)*.7,mi*.5);
  o=vec4(PAPER*exp(-A)*mix(vec3(1.),uLight,.6),1.);}`;
 
 // Dernière passe : le grain du papier, le pigment qui se dépose aux bords, et le papier dégagé pour le texte.
@@ -135,10 +136,10 @@ void main(){
  vec2 uv=q*.5+.5,px=uv*uRes/uUnit;vec4 n=texture(uN,px/410.),m=texture(uN,px/1500.+.3),k=texture(uN,px/173.);
  vec2 w=((n.rg-.5)*5.+(k.rg-.5)*2.6)*uUnit/uRes,e=vec2(3.*uUnit,0.);vec3 c=texture(uS,uv+w).rgb;
  vec3 bl=(texture(uS,uv+w+e.xy/uRes).rgb+texture(uS,uv+w-e.xy/uRes).rgb+texture(uS,uv+w+e.yx/uRes).rgb+texture(uS,uv+w-e.yx/uRes).rgb)*.25;
- float ed=dot(bl-c,vec3(.33));c*=1.-clamp(ed*1.3,-.05,.24);
+ float ed=dot(bl-c,vec3(.33));c*=1.-clamp(ed*1.3,0.,.24);
  float gr=(k.b-.5)*.105+(n.b-.5)*.07,lum=dot(c,vec3(.3,.6,.1));c*=1.+gr*(1.25-lum);c=mix(c,c*c*1.04,.10+(m.r-.5)*.34);
- float cut=dot(uv,uCut.xy)-uCut.z+(m.r-.5)*.15+(n.r-.5)*.06+(k.r-.5)*.016,hole=ss(.0,.012,cut),keep=mix(1.,hole,uAmt);
- c*=1.-ss(.05,.0,cut)*hole*uAmt*.18;
+ float cut=dot(uv,uCut.xy)-uCut.z+(m.r-.5)*.11+(n.r-.5)*.022+(k.r-.5)*.008,hole=ss(.0,.004,cut),keep=mix(1.,hole,uAmt);
+ c=mix(c,c*c,ss(.012,.0,cut)*hole*uAmt*.7);
  float rv=uReveal*1.75-length((uv-vec2(.6,.2))*vec2(uAsp,1.)*vec2(.62,.8))+(m.r-.5)*.55+(n.r-.5)*.18,r1=ss(.0,.03,rv);
  c*=1.-.22*ss(.12,.0,rv)*r1*(1.-ss(.9,1.,uReveal));keep*=mix(r1,1.,step(1.,uReveal));
  vec2 bd=min(px,uRes/uUnit-px);float bb=min(bd.x,bd.y)+(n.r-.5)*34.+(k.r-.5)*9.;keep*=mix(1.,ss(0.,3.,bb-uEdge),step(.5,uEdge));

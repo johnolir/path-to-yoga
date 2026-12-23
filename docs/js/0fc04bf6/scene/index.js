@@ -152,13 +152,13 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, W, H);
       gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
 
-      draw.sky({ ...shared, uB: new Float32Array([...L.R, ...L.U, ...L.F.map(x => -x)]), uProj: [L.asp / L.f, 1 / L.f, -L.sh[0], -L.sh[1]], uTop: D.top, uMid: D.mid, uLow: D.low, uSunC: D.sun, uR1: D.r1, uR2: D.r2, uR3: D.r3, uSun: [Math.atan2(L.F[0], -L.F[2]) + .2, D.el], uSunR: v.sunR ?? 1 });
+      draw.sky({ ...shared, uB: new Float32Array([...L.R, ...L.U, ...L.F.map(x => -x)]), uProj: [L.asp / L.f, 1 / L.f, -L.sh[0], -L.sh[1]], uTop: D.top, uMid: D.mid, uLow: D.low, uSunC: D.sun, uR1: D.r1, uR2: D.r2, uR3: D.r3, uSun: [Math.atan2(L.F[0], -L.F[2]) + (v.sunX ?? .2), D.el], uSunR: v.sunR ?? 1 });
       gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.mat);
       const walker = v.people?.[0], shade = v.people?.reduce((a, p) => max(a, (p.alpha ?? 1) * (p.wash ?? 1)), 0) ?? 0, unrolled = mix(FIRST_MAT[0] + .1, FIRST_MAT[1] + 1.4, v.unroll ?? 1);
-      draw.ground({ ...shared, uMat: 1, uUnroll: unrolled, uLastMat: [pathX(LAST_MAT_S), LAST_MAT_S], uSeason: [SEASONS.autumn, SEASONS.winter, SEASONS.spring], uWalk: walker ? [pathX(walker.s) + (walker.dx ?? 0), walker.s, shade] : [0, -99, 0] });
+      draw.ground({ ...shared, uMat: 1, uUnroll: unrolled, uLeft: v.left ?? 1, uLastMat: [pathX(LAST_MAT_S), LAST_MAT_S], uSeason: [SEASONS.autumn, SEASONS.winter, SEASONS.spring], uWalk: walker ? [pathX(walker.s) + (walker.dx ?? 0), walker.s, shade] : [0, -99, 0] });
       gl.bindVertexArray(land.vao); gl.drawElements(gl.TRIANGLES, land.count, gl.UNSIGNED_INT, 0);
       draw.trunk(shared);
       gl.bindVertexArray(trunk.vao); gl.drawElements(gl.TRIANGLES, trunk.count, gl.UNSIGNED_INT, 0);
@@ -166,7 +166,6 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       draw.sprite({ ...shared, uA: 1, uBloom: mix(.62, 1.05, smooth(.1, .8, u)) + (v.bloom ?? 0), uBreath: v.breath ?? 0, uGrow: [mix(46, 48, u), mix(24, 26, u)], uFall: v.fall ?? [0, 0, 0] });
       gl.bindVertexArray(spriteVao);
-      drawMoving(tex.atlas, storks(v, u));
       // du plus loin au plus près : ce qui bouge passe derrière les plantes qui sont devant
       let from = 0;
       for (const { s, tex: name, row } of things(v, unrolled)) {

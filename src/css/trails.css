@@ -1,6 +1,6 @@
 /* Profils de randonnée : un sommet par jour. */
 .trails .lead { margin-top: 1rem; }
-.trail { --trail: #2f7d55; position: relative; display: grid; grid-template-columns: 1fr minmax(17rem, 25rem); gap: 1.5rem 3rem; margin-top: clamp(3.5rem, 7vw, 6rem); align-items: end; }
+.trail { --trail: #2f7d55; position: relative; display: grid; grid-template-columns: 1fr minmax(17rem, 28rem); gap: 1.5rem 3rem; margin-top: clamp(3.5rem, 7vw, 6rem); align-items: end; }
 .trail-blue { --trail: #2f6ea3; }
 .trail-red { --trail: #b3263a; }
 .trail-head { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1.1rem; align-items: center; }
@@ -8,12 +8,13 @@
 .trail-head h3 { font-size: var(--step-2); align-self: end; }
 .trail-total { align-self: start; font-weight: 600; color: var(--trail); }
 .trail-head > p:last-child { grid-column: 1 / -1; margin-top: .6rem; max-width: 46ch; }
-.trail-day { position: relative; z-index: 2; display: grid; grid-template-columns: 8.5rem 1fr; gap: .8rem 1.1rem; align-items: center; }
+.trail-day { position: relative; z-index: 2; display: grid; grid-template-columns: 12rem 1fr; gap: .8rem 1.3rem; align-items: center; }
 .trail-day img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
 .trail-day p { line-height: 1.3; }
 .trail-day strong { display: block; font-weight: 680; color: var(--trail); }
 .trail-day .soft { display: block; font-size: var(--step--1); }
 .trail-day .button { grid-column: 1 / -1; justify-self: start; }
+.trail-hint { display: none; }
 .trail-scroll { grid-column: 1 / -1; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; margin-top: -11%; padding-top: 2.5rem; pointer-events: none; }
 .ridge { position: relative; aspect-ratio: 1500 / 640; min-width: calc(var(--days) * 3rem); pointer-events: none; }
 .trail-red .ridge { aspect-ratio: 1800 / 640; }
@@ -30,10 +31,13 @@
 
 @media (max-width: 60rem) {
   .trail { grid-template-columns: 1fr; gap: 1.5rem; }
-  .trail-day { order: 3; }
+  .trail-day { order: 3; grid-template-columns: minmax(8.5rem, 12rem) 1fr; }
   .trail-scroll, .trail-red .trail-scroll { margin: -4.5rem calc(-1 * var(--gutter)) 0; padding: 2.5rem var(--gutter) 0; pointer-events: auto; }
   .trail-blue .trail-scroll { margin-top: -2.5rem; }
   .trail-red .trail-scroll { margin-top: -3.2rem; }
   .ridge, .trail-red .ridge { min-width: max(100%, calc(var(--days) * 3.1rem)); }
   .trail-mark { width: 4.4rem; }
+}
+@media (max-width: 40rem) {
+  .trail-green .trail-hint, .trail-red .trail-hint { display: block; margin-top: -.9rem; font-size: var(--step--1); color: var(--ink-soft); }
 }

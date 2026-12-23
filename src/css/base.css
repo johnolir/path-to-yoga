@@ -23,8 +23,9 @@
   --step-3: clamp(2.25rem, 1.72rem + 2.5vw, 3.9rem);
   --step-4: clamp(2.5rem, 1.7rem + 3.7vw, 5rem);
 
-  --gutter: clamp(1.25rem, 5vw, 5.5rem);
-  --section: clamp(5rem, 11vw, 10rem);
+  --gutter: max(clamp(1.25rem, 5vw, 5.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge: max(var(--gutter), (100vw - 90rem) / 2);
+  --section: clamp(4.5rem, 8vw, 7.5rem);
   --ease: cubic-bezier(.22, .8, .24, 1);
   color-scheme: light;
 }
@@ -49,7 +50,7 @@ a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--emerald); outline-offset: 4px; border-radius: 4px; }
 [hidden] { display: none !important; }
 
-.wrap { width: min(100% - 2 * var(--gutter), 78rem); margin-inline: auto; }
+.wrap { margin-inline: var(--edge); }
 .section { padding-block: var(--section); position: relative; }
 .lead { font-size: var(--step-1); line-height: 1.42; color: var(--ink); font-weight: 440; }
 .soft { color: var(--ink-soft); }
@@ -59,16 +60,16 @@ a:hover { text-decoration-color: currentColor; }
 .skip:focus { transform: none; }
 
 /* Boutons : un coup de pinceau, découpé en trois pour garder les bouts intacts. */
-.button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .5rem 2.5rem .6rem 1.7rem; font-size: var(--step-0); font-weight: 620; line-height: 1.2; text-align: center; text-decoration: none; color: var(--paper); transition: transform .18s var(--ease); }
-.button::before { content: ''; position: absolute; inset: -.15rem -.4rem; z-index: -1; background: var(--berry); border-radius: .5rem; transition: background-color .25s var(--ease); }
+.button { --paint: var(--berry); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .5rem 2.5rem .6rem 1.7rem; font-size: var(--step-0); font-weight: 620; line-height: 1.2; text-align: center; text-decoration: none; color: var(--paper); transition: transform .18s var(--ease); }
+.button::before { content: ''; position: absolute; inset: -.15rem -.4rem; z-index: -1; background: var(--paint); border-radius: .5rem; transition: background-color .25s var(--ease); }
 @supports (-webkit-mask-box-image: none) or (mask-border: none) {
+  .button::after { content: ''; position: absolute; inset: .25rem 2rem .25rem .3rem; z-index: -1; background: var(--paint); transition: background-color .25s var(--ease); } /* couvre les joints du masque sur les écrans à densité fractionnaire */
   .button::before { border-radius: 0; -webkit-mask-box-image: url(assets/img/brush.webp) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: url(assets/img/brush.webp) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
 }
-.button:hover::before { background: var(--berry-deep); }
+.button:hover { --paint: var(--berry-deep); }
 .button:active { transform: scale(.975); }
-.button-quiet { color: var(--ink); }
-.button-quiet::before { background: color-mix(in srgb, var(--apricot) 62%, var(--paper)); }
-.button-quiet:hover::before { background: var(--apricot); }
+.button-quiet { --paint: color-mix(in srgb, var(--apricot) 62%, var(--paper)); color: var(--ink); }
+.button-quiet:hover { --paint: var(--apricot); }
 .text-link { font-weight: 620; color: var(--berry); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: .08em; text-underline-offset: .2em; }
 [tabindex='-1']:focus { outline: none; }
 .text-link small { display: inline-block; margin-left: .5rem; font-size: var(--step--1); font-weight: 460; color: var(--ink-soft); }

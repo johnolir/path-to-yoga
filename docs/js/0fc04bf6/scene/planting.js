@@ -83,6 +83,7 @@ export function plant(tree, quality) {
 
   blossoms(tree, quality, rand, add);
   charms(tree, rand, add);
+  tree.ends.forEach((p, i) => add(-p[2] - .8, p[0], p[1] - .15, 2.3, 2.3, uv([0, 2, 1][i % 3] * 512, 0, 512, 512), .03, BLOSSOM, .1, [.95, .86, .9], .96));
   const drift = particles(quality, rand);
   return { list: list.filter(e => !onTifa(e)).sort((a, b) => b.s - a.s), drift };
 }

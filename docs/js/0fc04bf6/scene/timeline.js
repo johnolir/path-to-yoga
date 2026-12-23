@@ -10,7 +10,7 @@ export const STOPS = [
   { id: 'begin', from: 2.95, to: 3.65, camera: [30.2, 32.2], side: 'right', pose: 3, at: 38 },
   { id: 'strength', from: 4.65, to: 5.3, camera: [50.8, 52.9], side: 'left', pose: 1, at: 58.6 },
   { id: 'stork', from: 6.25, to: 6.95, camera: [66, 68.2], side: 'right', near: 1.2 },
-  { id: 'breath', from: 7.95, to: 8.75, camera: [83.2, 85.2], side: 'left', pose: 4, at: 91 },
+  { id: 'breath', from: 7.95, to: 8.75, camera: [83.2, 85.2], side: 'left', near: 1.3, pose: 4, at: 91 },
   { id: 'tree', from: 9.85, to: 12, camera: [101.2, 101.5], side: 'left', pose: 7, at: LAST_MAT_S },
 ];
 export const LENGTH = 10.6;                 // en écrans, hors dernier écran

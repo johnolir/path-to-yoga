@@ -19,7 +19,7 @@ export function nicole(t, { base }) {
     <div class="diary-intro"><h3>${n.diaryTitle}</h3><p>${n.diaryText}</p></div>
     ${n.diary.map(d => `<a class="diary diary-${d.photo}" href="https://www.youtube.com/watch?v=${d.id}" data-play="${d.id}">
       ${photo(d.photo, d.alt, { base, widths: [480, 800, 1300], w: 1300, h: d.photo === 'february' ? 1300 : d.photo === 'january' ? 936 : 1123, sizes: '(max-width: 60rem) 92vw, 34vw' })}
-      <span class="diary-text"><strong>${d.month}</strong> ${d.title}, ${t.finder.min(d.min)}</span><span class="diary-quote">${quoted(t, d.quote)}</span></a>`).join('')}
+      <span class="diary-text"><strong>${d.month}:</strong> ${d.title}, ${t.finder.min(d.min)}</span><span class="diary-quote">${quoted(t, d.quote)}</span></a>`).join('')}
   </div>
 </section>`;
 }
@@ -63,8 +63,9 @@ function trail(t, { base, catalog }, x) {
     <div class="trail-day" data-day-panel>
       <img src="${base}assets/thumbs/${first.id}.webp" alt="" width="480" height="270" loading="lazy" data-day-image>
       <p><strong data-day-name>${T.day(1)}</strong> <span data-day-title>${first[t.lang]}</span> <span class="soft" data-day-meta>${t.finder.min(first.min)}</span></p>
-      <a class="button" href="https://www.youtube.com/watch?v=${first.id}" data-play="${first.id}" data-day-play data-label="${esc(T.play)}">${T.start}</a>
+      <a class="button${x.mark === 'green' ? '' : ' button-quiet'}" href="https://www.youtube.com/watch?v=${first.id}" data-play="${first.id}" data-day-play data-label="${esc(T.play)}">${T.start}</a>
     </div>
+    <p class="trail-hint" aria-hidden="true">${T.swipe}</p>
     <div class="trail-scroll" tabindex="-1"><ol class="ridge" style="--days:${days.length}">
       <li class="ridge-art" aria-hidden="true"><img src="${base}assets/trails/${x.id}.webp" alt="" width="${x.id === 'strength15' ? 1800 : 1500}" height="640" loading="lazy" decoding="async"></li>
       ${days.map((v, i) => `<li style="left:${(top[i].x * 100).toFixed(2)}%;bottom:${(top[i].y * 100).toFixed(2)}%"><a href="https://www.youtube.com/watch?v=${v.id}" data-day="${v.id}"${i ? '' : ' aria-current="true"'}><span class="visually-hidden">${T.day(v.day)}: ${v[t.lang]}, ${t.finder.min(v.min)}</span><span aria-hidden="true">${v.day}</span></a></li>`).join('')}
@@ -84,13 +85,13 @@ export const teaser = (t, { base, home }) => `<section class="teaser" id="course
   </div>
 </section>`;
 
-export function community(t, { base }) {
+export function community(t, { base, catalog }) {
   const c = t.community, [id, label] = c.watch;
   return `<section class="section community" id="community" aria-labelledby="community-title">
   <div class="wrap community-text"><h2 id="community-title">${quoted(t, c.title)}</h2><p>${c.text}</p><p>${play(id, c.watch[1])}</p></div>
   <div class="branch-scroll"><div class="branch">
     <img class="branch-art" src="${base}assets/img/branch.webp" alt="" width="2000" height="500" loading="lazy" decoding="async">
-    <ul class="tags" aria-label="${esc(c.listLabel)}">${c.tags.map(([v, text]) => `<li><figure><blockquote><p>${text}</p></blockquote><figcaption>${play(v, c.source)}</figcaption></figure></li>`).join('')}</ul>
+    <ul class="tags" aria-label="${esc(c.listLabel)}">${c.tags.map(([v, text]) => `<li><figure><blockquote><p>${text}</p></blockquote><figcaption>${play(v, catalog.find(x => x.id === v)?.[t.lang] ?? t.player.titles[v])}</figcaption></figure></li>`).join('')}</ul>
   </div></div>
   <div class="wrap community-end"><p class="soft">${c.note}</p><a class="button" href="https://www.youtube.com/@path_to_yoga?sub_confirmation=1">${c.subscribe}</a></div>
 </section>`;

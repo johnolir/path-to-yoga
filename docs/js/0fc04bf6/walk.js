@@ -5,7 +5,7 @@ import { clamp, mix, smooth } from './scene/math.js';
 
 const BREATH_IN = 4, BREATH_OUT = 6;        // secondes
 const CYCLE = 1.7, MAX_CYCLES = 2.1;        // mètres par cycle de pas, cycles par seconde au plus
-const WALK = { linen: 16, coat: 0, wave: [28, 29] };
+const WALK = { linen: 16, coat: 0, wave: [28, 29, 30, 31, 30, 29] };
 const walkCell = c => [(c % 8) / 8, Math.floor(c / 8) / 4, (c % 8) / 8 + .125, Math.floor(c / 8) / 4 + .25];
 const poseCell = c => [(c % 4) / 4, Math.floor(c / 4) / 2, (c % 4) / 4 + .25, Math.floor(c / 4) / 2 + .5];
 const extraCell = c => [(c % 4) / 4, Math.floor(c / 4) / 4, (c % 4) / 4 + .25, Math.floor(c / 4) / 4 + .25];
@@ -40,7 +40,7 @@ export async function startWalk(root, base) {
     view.w = stage.clientWidth; view.h = stage.clientHeight;
     if (view.h < MIN_HEIGHT) return giveUp();
     view.tall = view.w <= 960 && view.h > view.w;
-    const s = Math.min(devicePixelRatio || 1, 1.5) * view.scale;
+    const s = Math.max(small ? 1 : 1.4, Math.min(devicePixelRatio || 1, 1.5)) * view.scale;
     scene.resize(view.w * s, view.h * s);
     view.unit = s;
     view.safe = texts[0].offsetHeight / view.h;      // la part de l'écran que la barre d'adresse ne cache jamais
@@ -55,7 +55,7 @@ export async function startWalk(root, base) {
       const end = Math.min(box.b / h + .06, .82), c = mix(-.2, end, e);
       return { cut: [0, -1, c - 1], shift: [0, -end * .92 * e], zoom: mix(1, (1 - end) * (STOPS[i].near ?? 1.55), e), wipe: `linear-gradient(to bottom, #000 ${(c * h - 70).toFixed(0)}px, #0000 ${(c * h - 10).toFixed(0)}px)`, box };
     }
-    const gap = Math.max(.065, 105 / w), end = right ? 1 - box.l / w + gap : box.r / w + gap, c = mix(-.2, end, e), x = c * w;
+    const gap = Math.max(.045, 72 / w), end = right ? 1 - box.l / w + gap : box.r / w + gap, c = mix(-.2, end, e), x = mix(-.42, end, e) * w; // le texte part avant la peinture
     return right
       ? { cut: [-1, 0, c - 1], shift: [-.8 * end * e, 0], wipe: `linear-gradient(to left, #000 ${(x - (w - box.r) - 90).toFixed(0)}px, #0000 ${(x - (w - box.r) - 20).toFixed(0)}px)` }
       : { cut: [1, 0, c], shift: [.8 * end * e, 0], wipe: `linear-gradient(to right, #000 ${(x - box.l - 90).toFixed(0)}px, #0000 ${(x - box.l - 20).toFixed(0)}px)` };
@@ -63,10 +63,10 @@ export async function startWalk(root, base) {
 
   function people(st, time) {
     // elle se dissout dans l'eau, puis la posture se peint : jamais deux corps à la fois
-    const walkerSize = { w: .975, h: 1.95, foot: .02, tex: 'walk', s: st.walker }, list = [], away = 1 - smooth(0, .8, st.posing), pose = smooth(.2, 1, st.posing);
+    const walkerSize = { w: .975, h: 1.95, foot: .055, tex: 'walk', s: st.walker }, list = [], away = 1 - smooth(0, .58, st.posing), pose = smooth(.42, 1, st.posing);
     if (away > .01) {
       const f = ((Math.floor(now.phase * 12) % 12) + 12) % 12, waving = st.p < .42 && time % 6 < 3.2;
-      const linen = waving ? WALK.wave[Math.floor(time * 2.6) % 2] : WALK.linen + f;
+      const linen = waving ? WALK.wave[Math.floor(time * 7) % 6] : WALK.linen + f;
       if (st.coat < 1) list.push({ ...walkerSize, uv: walkCell(linen), alpha: 1, wash: away });
       if (st.coat > 0) list.push({ ...walkerSize, uv: walkCell(WALK.coat + f), alpha: st.coat, wash: away });
     }
@@ -123,7 +123,8 @@ export async function startWalk(root, base) {
     const age = time - now.start;
     scene.draw({
       s: st.s, time: now.air, unit: view.unit, aim: st.aim, foot: { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: standing }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, now.air),
-      reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(now.air * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * .6,
+      left: STOPS[st.active].id === 'tree' ? 1 - smooth(.5, 1, st.posing) * (1 - Math.max(now.charm, smooth(LENGTH - .34, LENGTH - .04, st.p))) : 1, // un seul tapis : le peint apparaît quand elle se lève
+      reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(now.air * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * (view.tall ? 1 : .6),
       pointer: now.pointer, charm: now.charm > .01 ? now.charm * (view.tall ? 2 : 1.15) : 0, bloom: now.charm * .06,
     });
     paintTexts(st, main, breath);
@@ -155,7 +156,7 @@ export async function startWalk(root, base) {
 
   // Si l'appareil peine, on peint un peu moins fin.
   function adapt(dt) {
-    now.slow += dt > .024 ? 1 : 0;
+    now.slow += dt > .04 ? 1 : 0;           // 30 images par seconde (économie d'énergie) n'est pas une panne
     if (++now.frames < 90) return;
     if (now.slow > 45 && view.scale > .55) { view.scale *= .8; measure(); }
     now.slow = now.frames = 0;

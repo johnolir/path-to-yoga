@@ -16,7 +16,11 @@ export function startFinder(catalog, t, lang, base) {
     more.hidden = found.exact.length <= 3;
   };
   form.querySelector(`[value="${byHour(new Date().getHours())}"]`).checked = true;
-  form.addEventListener('change', () => { page = 0; show(); });
+  form.addEventListener('change', e => {
+    page = 0; show();
+    // sur téléphone les réponses sont sous le poteau : on y descend
+    if (e.target.name === 'need' && matchMedia('(max-width: 60rem)').matches) form.querySelector('.finder-side').scrollIntoView({ behavior: 'smooth' });
+  });
   form.addEventListener('submit', e => e.preventDefault());
   more.addEventListener('click', () => { page++; show(); });
   show();

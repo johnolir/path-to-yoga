@@ -6,7 +6,7 @@ const { sin, cos, PI, min, max, round } = Math;
 const TWO_PI = PI * 2;
 
 export function buildTree() {
-  const rand = rng(21), baseY = ground(0, TREE_S), tips = [], verts = [], index = [];
+  const rand = rng(21), baseY = ground(0, TREE_S), tips = [], ends = [], verts = [], index = [];
 
   const tube = (pts, r0, r1) => {
     const sides = 7, first = verts.length / 8;
@@ -34,7 +34,8 @@ export function buildTree() {
       if (level >= 2 && i > 1) tips.push({ p, level });
     }
     // les rameaux fins sont cachés dans les fleurs : on ne dessine que les grosses branches
-    if (level < 3) tube(pts, radius, radius * (level ? .45 : .62));
+    if (level < 3) tube(pts, radius, radius * (level ? .12 : .62));
+    if (level === 1 || level === 2) ends.push(pts[n]);
     if (level === 4) return;
     const count = level ? (level < 2 ? 3 : 2 + (rand() < .5)) : 5, a0 = rand() * 6;
     for (let i = 0; i < count; i++) {
@@ -50,5 +51,5 @@ export function buildTree() {
     const a = i / 7 * TWO_PI;
     tube([0, .25, .5, .75, 1].map(q => [cos(a) * (.35 + q * 1.7), baseY + .55 * (1 - q) ** 2 - .12, -TREE_S + sin(a) * (.35 + q * 1.5)]), .3, .05);
   }
-  return { verts: new Float32Array(verts), index: new Uint32Array(index), tips, baseY };
+  return { verts: new Float32Array(verts), index: new Uint32Array(index), tips, ends, baseY };
 }

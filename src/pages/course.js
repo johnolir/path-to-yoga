@@ -44,14 +44,13 @@ const taste = (c, base) => {
 // comme à la fin de ses vidéos : elle se lève, le tapis reste
 const matPhoto = (name, alt, base, cls) => photo(name, alt, { base, cls, widths: [640, 1200, 1920], w: 1920, h: 1080, sizes: '(max-width: 78rem) 100vw, 78rem' });
 const teacher = (t, c, base, home) => `<section class="section teacher"><div class="wrap">
-  <figure><div class="mat" data-paint="1" data-paint-start="0">${matPhoto('mat', c.matAlt, base)}${matPhoto('mat-free', '', base, 'mat-free')}</div><figcaption>${c.matText}</figcaption></figure>
   <blockquote><p>${quoted(t, c.nicoleQuote)}</p></blockquote>
   <div class="teacher-text"><p>${c.nicoleText}</p><p><a class="text-link" href="${home}#nicole">${c.nicoleLink}</a></p></div>
 </div></section>`;
 
-const joining = c => `<section class="section joining" id="list" aria-labelledby="list-title"><div class="wrap">
-  <div class="price"><h2>${c.priceTitle}</h2><p class="price-sign">${c.price}</p><p>${c.priceText}</p></div>
-  <form class="list-form" data-list method="dialog" novalidate>
+const joining = (c, base) => `<section class="section joining" aria-labelledby="list-title"><div class="wrap">
+  <figure><div class="mat" data-paint="1" data-paint-start="0">${matPhoto('mat', c.matAlt, base)}${matPhoto('mat-free', '', base, 'mat-free')}</div><figcaption>${c.matText}</figcaption></figure>
+  <form class="list-form" id="list" data-list method="dialog" novalidate>
     <h2 id="list-title">${c.listTitle}</h2><p>${c.listText}</p>
     <label class="field"><span>${c.email}</span><input type="email" name="email" autocomplete="email" inputmode="email" required aria-describedby="list-error"></label>
     <label class="check"><input type="checkbox" name="consent" required aria-describedby="list-error"><span>${c.consent}</span></label>
@@ -59,6 +58,7 @@ const joining = c => `<section class="section joining" id="list" aria-labelledby
     <p><button class="button" type="submit">${c.send}</button></p>
     <p class="draft">${c.listDraft}</p>
   </form>
+  <p class="price-line"><strong>${c.priceTitle}</strong> ${c.price}. ${c.priceText}</p>
   <p class="list-done" data-list-done tabindex="-1" hidden>${c.sent}</p>
 </div></section>`;
 
@@ -69,5 +69,5 @@ const faq = c => `<section class="section faq" aria-labelledby="cfaq-title"><div
 
 export function coursePage(t, ctx) {
   const c = t.course, { base, home } = ctx;
-  return layout(t, ctx, { page: 'course', title: c.title, description: c.description, scripts: ['main.js'], body: [hero(c, base), why(t, c), weeks(c, base), inside(c, base), taste(c, base), teacher(t, c, base, home), joining(c), faq(c)].join('\n') });
+  return layout(t, ctx, { page: 'course', title: c.title, description: c.description, scripts: ['main.js'], body: [hero(c, base), why(t, c), weeks(c, base), inside(c, base), taste(c, base), teacher(t, c, base, home), joining(c, base), faq(c)].join('\n') });
 }
