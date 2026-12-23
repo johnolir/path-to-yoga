@@ -18,7 +18,7 @@ if (d === 'branch') {
   s.wash(g => tips.forEach(([x, y]) => blob(g, x + (R() - .5) * 50, y + (R() - .5) * 40, 14 + R() * 24, .55)), { color: '#ea949b', density: .5, edge: .8, edgeR: 4, warp: 8 });
   s.wash(g => tips.forEach(([x, y]) => { for (let i = 0; i < 3; i++) flower(g, x + (R() - .5) * 84, y + (R() - .5) * 66, 17 + R() * 11); }), { color: '#f8d3cd', density: .34, edge: 1.6, edgeR: 3, warp: 2.4, lift: .85 });
   s.wash(g => tips.forEach(([x, y]) => dots(g, 7, x, y, 48, 38, 1.4, 3)), { color: '#8f2f4a', density: 1.05, edge: .3, edgeR: 1, warp: 1 });
-  s.wash(g => { for (let i = 0; i < 16; i++) petal(g, R() * W, 330 + R() * 150, 12 + R() * 6, 6, R() * TAU); }, { color: '#f0a7ae', density: .55, edge: 1.2, edgeR: 2, warp: 1.5 });
+  s.wash(g => { for (let i = 0; i < 16; i++) { const at = [R() * W, 330 + R() * 150, 12 + R() * 6, 6, R() * TAU]; if (at[0] < 190 || at[0] > 1760) petal(g, ...at); } }, { color: '#f0a7ae', density: .55, edge: 1.2, edgeR: 2, warp: 1.5 });
   show(s);
 } else if (d.startsWith('sign')) {
   const on = d === 'sign-on', { R, line, dots } = strokes(on ? 52 : 51), s = new Sheet(760, 128, 61), body = g => { g.beginPath(); g.moveTo(16, 18); g.lineTo(648, 13); g.lineTo(742, 64); g.lineTo(648, 115); g.lineTo(18, 110); g.closePath(); g.fill(); };

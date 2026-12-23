@@ -42,9 +42,13 @@ Les vues fixes se refont en ouvrant `art/stills.html?v=<vue>` dans un navigateur
 ## Ce qui attend Никол
 
 - le nom, le programme et le prix du cours (la page dit partout que c'est une proposition) ;
-- son texte de présentation ;
+- son texte de présentation, et où elle s'est formée comme professeure (rien n'est inventé, donc rien n'est écrit) ;
+- le vouvoiement : le site dit « вие », ses vidéos passent souvent de l'un à l'autre ;
 - les photos, l'extrait de sa voix, les phrases tirées de ses vidéos ;
-- les commentaires YouTube cités, sans nom d'auteur.
+- les commentaires YouTube cités, sans nom d'auteur ;
+- le nom de la chienne, entendu dans une vidéo et écrit « Тифа ».
+
+Quand tout est validé, enlever `noindex` de `src/pages/layout.js` et les mentions de prototype dans les deux fichiers de textes.
 
 ## Droits
 

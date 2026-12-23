@@ -74,6 +74,11 @@ a:hover { text-decoration-color: currentColor; }
 [tabindex='-1']:focus { outline: none; }
 .text-link small { display: inline-block; margin-left: .5rem; font-size: var(--step--1); font-weight: 460; color: var(--ink-soft); }
 
+/* le paysage d'abord : les images du bas de page partent quand il est peint */
+.is-live:not(:has(.is-painted, :target)) :is(.walk ~ *, .walk ~ * *, .footer, .footer *),
+.is-live:not(:has(.is-painted, :target)) :is(.walk ~ *, .walk ~ * *, .footer, .footer *)::before,
+.is-live:not(:has(.is-painted, :target)) :is(.walk ~ *, .walk ~ * *, .footer, .footer *)::after { background-image: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
