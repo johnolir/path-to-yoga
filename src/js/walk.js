@@ -33,7 +33,7 @@ export async function startWalk(root, base) {
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide'), player = document.querySelector('[data-player]');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, frames: 0, span: 0, tried: 0, capped: false, next: 0, pose: false, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, frames: 0, span: 0, tried: 0, slow: 0, capped: false, next: 0, pose: false, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   for (const [name, file] of [['pose', 'poses'], ['extras', 'extras']]) picture(at(`${file}${size}.webp`)).then(i => { scene.addTexture(name, i); now[name] = true; }, console.warn);
 
@@ -108,9 +108,9 @@ export async function startWalk(root, base) {
     frame(ms);
   }
   function frame(ms) {
-    const time = ms / 1000, dt = clamp(time - now.last || .016, 0, .1), first = !now.start, back = !now.last;
+    const time = ms / 1000, gap = time - now.last || .016, dt = clamp(gap, 0, .1), first = !now.start, back = !now.last;
     now.last = time;
-    if (now.start && time - now.start > 3) adapt(dt);   // les premières secondes, tout se charge encore
+    if (now.start && time - now.start > 3) adapt(gap);   // les premières secondes, tout se charge encore
     if (now.over) return;
     now.air += now.still ? 0 : dt;            // l'horloge de tout ce qui bouge seul : vent, oiseaux, souffle du soleil
     if (first) now.start = time;
@@ -162,15 +162,17 @@ export async function startWalk(root, base) {
   }
 
   // Si l'appareil peine, on essaie de peindre moins fin. Sans gain, la limite est ailleurs (économie d'énergie) : on rend la finesse.
-  // Et s'il n'y arrive vraiment pas, pages illustrées.
-  function adapt(dt) {
-    now.frames++; now.span += dt;
+  // Et s'il n'y arrive vraiment pas, quatre mesures de suite, pages illustrées.
+  function adapt(gap) {
+    if (gap > .4) { now.frames = now.span = 0; return; }   // le navigateur a mis la page en veille : ce n'est pas la machine
+    now.frames++; now.span += gap;
     if (now.span < 1.2) return;
     const fps = now.frames / now.span, before = now.tried;
     now.frames = now.span = now.tried = 0;
+    now.slow = fps < TOO_SLOW ? now.slow + 1 : 0;
     if (before && fps < before * 1.15) { now.capped = true; view.scale /= LESS; return measure(); }
     if (fps > SMOOTH) return;
-    if (view.scale > .55 && !now.capped) { now.tried = fps; view.scale *= LESS; measure(); } else if (fps < TOO_SLOW) giveUp();
+    if (view.scale > .55 && !now.capped) { now.tried = fps; view.scale *= LESS; measure(); } else if (now.slow > 3) giveUp();
   }
 
   const run = () => {
