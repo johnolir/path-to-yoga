@@ -28,6 +28,7 @@
   --edge: max(var(--gutter), (100vw - 90rem) / 2);
   --section: clamp(4.5rem, 8vw, 7.5rem);
   --ease: cubic-bezier(.22, .8, .24, 1);
+  --brush: url(assets/img/brush.webp); /* build.mjs met l'image ici même */
   color-scheme: light;
 }
 
@@ -66,7 +67,7 @@ a:hover { text-decoration-color: currentColor; }
 .button::before { content: ''; position: absolute; inset: -.15rem -.4rem; z-index: -1; background: var(--paint); border-radius: .5rem; transition: background-color .25s var(--ease); }
 @supports (-webkit-mask-box-image: none) or (mask-border: none) {
   .button::after { content: ''; position: absolute; inset: .25rem 2rem .25rem .3rem; z-index: -1; background: var(--paint); transition: background-color .25s var(--ease); } /* couvre les joints du masque sur les écrans à densité fractionnaire */
-  .button::before { border-radius: 0; -webkit-mask-box-image: url(assets/img/brush.webp) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: url(assets/img/brush.webp) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
+  .button::before { border-radius: 0; -webkit-mask-box-image: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
 }
 .button:hover { --paint: var(--berry-deep); }
 .button:active { transform: scale(.975); }

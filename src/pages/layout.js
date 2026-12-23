@@ -75,7 +75,6 @@ export function layout(t, ctx, { page, title, description, body, head = '', scri
 <link rel="apple-touch-icon" href="${base}assets/img/icon.png">
 ${head}
 <link rel="preload" href="${base}assets/fonts/ysabeau.woff2" as="font" type="font/woff2" crossorigin>
-${['logo.svg', 'brush.webp'].map(f => `<link rel="preload" href="${base}assets/img/${f}" as="image">`).join('\n')}
 <link rel="stylesheet" href="${base}site.css?v=${version}">
 ${modules.map(m => `<link rel="modulepreload" href="${base}js/${version}/${m}">`).join('\n')}
 </head>

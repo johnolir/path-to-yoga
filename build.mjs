@@ -20,7 +20,14 @@ const files = (dir, keep = () => true) => readdirSync(join(src, dir), { recursiv
 const under = (dir, list) => list.map(([f, data]) => [join(dir, f), data]);
 
 // une version par contenu : les visiteurs ne gardent jamais un vieux CSS ou un vieux script
-const css = CSS.map(f => readFileSync(join(src, 'css', f + '.css'), 'utf8')).join('\n');
+// le logo et le coup de pinceau des boutons voyagent dans la feuille de style : ils arrivent avec le texte, pas après
+const image = f => readFileSync(join(src, 'assets/img', f));
+const DATA = {
+  'logo.svg': `data:image/svg+xml,${image('logo.svg').toString().trim().replace(/\s+/g, ' ').replace(/"/g, "'").replace(/[%#<>]/g, encodeURIComponent)}`,
+  'brush.webp': `data:image/webp;base64,${image('brush.webp').toString('base64')}`,
+};
+const css = CSS.map(f => readFileSync(join(src, 'css', f + '.css'), 'utf8')).join('\n')
+  .replace(/url\(assets\/img\/(logo\.svg|brush\.webp)\)/g, (_, f) => `url("${DATA[f]}")`);
 const js = files('js'), content = under('content', files('content', f => f.endsWith('.js')));
 const version = [css, ...[...js, ...content].map(([, data]) => data)].reduce((h, data) => h.update(data), createHash('sha256')).digest('hex').slice(0, 8);
 
