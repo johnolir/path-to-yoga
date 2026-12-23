@@ -118,7 +118,7 @@ a:hover { text-decoration-color: currentColor; }
 .stop blockquote cite { display: block; margin-top: .4rem; font-size: var(--step--1); font-style: normal; font-weight: 460; color: var(--ink-soft); }
 .stop-picture { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
 .saying { width: min(100% - 2 * var(--gutter), 60rem); margin: 2rem auto; font-size: var(--step-2); font-weight: 560; line-height: 1.15; text-align: center; text-wrap: balance; }
-.walk-canvas, .thread, .breath-guide { display: none; }
+.walk-canvas, .thread, .breath-guide, .wind { display: none; }
 .stop-start { padding-top: 7.5rem; }
 @media (min-width: 60rem) { .stop { grid-template-columns: 5fr 7fr; } .stop[data-side=right] .stop-picture { order: -1; } }
 
@@ -140,6 +140,11 @@ a:hover { text-decoration-color: currentColor; }
 .is-live .saying { position: absolute; margin: 0; top: 11svh; left: 0; right: 0; width: auto; padding-inline: max(var(--gutter), 12vw); font-size: var(--step-3); font-weight: 600; pointer-events: none; -webkit-mask-image: var(--wipe); mask-image: var(--wipe); padding-block: .3em; }
 .is-live .saying { text-shadow: 0 0 .55em #fdf9f5, 0 0 .22em #fdf9f5e6; }
 .saying small { display: block; margin-top: .5rem; font-size: var(--step--1); font-weight: 460; }
+
+/* Qui préfère une image immobile arrête le vent. */
+.is-live .wind { display: inline-flex; position: absolute; z-index: 1; right: max(var(--gutter) - 1.4rem, .8rem); top: calc(100svh - 3.7rem); min-height: 2.75rem; padding: .2rem 1.6rem .3rem 1.1rem; font-size: var(--step--1); color: var(--ink); }
+.wind::before, .wind:hover::before { background: var(--paper); }
+.wind:hover { text-decoration: underline; text-decoration-color: var(--thread); text-decoration-thickness: .12em; text-underline-offset: .35em; }
 
 /* Le fil de la мартеница : c'est lui qui montre où on en est. */
 .is-live .thread { display: block; position: absolute; z-index: 2; right: clamp(.6rem, 2.4vw, 2.6rem); bottom: 100%; width: 3.6rem; height: 130lvh; transform-origin: 50% 0; will-change: transform; pointer-events: none; transition: opacity .3s; }
@@ -166,10 +171,19 @@ a:hover { text-decoration-color: currentColor; }
 .words input:focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }
 .tied { font-size: var(--step-1); line-height: 1.36; font-weight: 480; }
 
+/* petits ordinateurs portables */
+@media (max-height: 44rem) and (orientation: landscape) {
+  .is-live .stop, .is-live .stop[data-side=right] { padding-top: 5rem; padding-bottom: 1.2rem; }
+  .is-live .stop-text h2 { font-size: min(var(--step-3), 7svh); }
+  .is-live .stop-text > * + * { margin-top: .8rem; }
+  .is-live .stop-text h2 + .when { margin-top: .3rem; }
+  .is-live .stop-text .actions { margin-top: 1.2rem; }
+  .is-live .stop-text .button { min-height: 3rem; }
+}
 @media (max-height: 34rem) and (orientation: landscape) {
   .is-live .stop, .is-live .stop[data-side=right] { padding-top: 3.4rem; padding-bottom: .5rem; }
   .is-live .stop-text, .is-live .stop-start .stop-text { width: 46vw; }
-  .stop-text h2 { font-size: 1.7rem; }
+  .is-live .stop-text h2 { font-size: 1.7rem; }
   .stop-start h1 { font-size: 2.1rem; }
   .is-live .stop-text > * + * { margin-top: .5rem; }
   .is-live .stop-text p, .is-live .stop-text blockquote, .words { font-size: 1rem; line-height: 1.35; }
@@ -200,6 +214,8 @@ a:hover { text-decoration-color: currentColor; }
   .stop-start .button { padding-inline: 1rem 1.4rem; font-size: 1rem; }
   .stop-start .actions { gap: .7rem; }
   .is-live .stop blockquote { font-size: var(--step-0); }
+  .is-live .wind { right: .3rem; top: calc(100svh - 2.1rem); min-height: 2.1rem; padding: 0 1.2rem .1rem .8rem; font-size: 1rem; } /* sous les pieds de Никол, jamais sur elle */
+  .wind::after { content: ''; position: absolute; inset: -.7rem 0 0; }
   .is-live .thread { width: 2.6rem; right: .2rem; }
   .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
   .thread img { width: 4rem; margin-left: -2rem; }
@@ -325,6 +341,7 @@ a:hover { text-decoration-color: currentColor; }
   .trail-day { order: 3; }
   .trail-scroll, .trail-red .trail-scroll { margin: -4.5rem calc(-1 * var(--gutter)) 0; padding: 2.5rem var(--gutter) 0; pointer-events: auto; }
   .trail-blue .trail-scroll { margin-top: -2.5rem; }
+  .trail-red .trail-scroll { margin-top: -3.2rem; }
   .ridge, .trail-red .ridge { min-width: max(100%, calc(var(--days) * 3.1rem)); }
   .trail-mark { width: 4.4rem; }
 }

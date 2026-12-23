@@ -33,7 +33,7 @@ export async function startWalk(root, base) {
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   function measure() {
     if (now.over) return;
@@ -104,6 +104,7 @@ export async function startWalk(root, base) {
   function frame(ms) {
     const time = ms / 1000, dt = Math.min(time - now.last || .016, .1), first = !now.start;
     now.last = time;
+    now.air += now.still ? 0 : dt;            // l'horloge de tout ce qui bouge seul : vent, oiseaux, souffle du soleil
     if (first) now.start = time;
     const wanted = clamp(-root.getBoundingClientRect().top / view.h, 0, LENGTH), before = now.p;
     now.p = first ? wanted : mix(now.p, wanted, 1 - Math.exp(-dt * 7));
@@ -114,15 +115,15 @@ export async function startWalk(root, base) {
     now.phase += steps;
     if (Math.abs(walked) < .002) now.phase = mix(now.phase, Math.round(now.phase * 2) / 2, 1 - Math.exp(-dt * 6)); // elle pose les pieds
 
-    const main = clearing(st.active, st.open[st.active]), breath = breathing(time), b = st.open[5];
+    const main = clearing(st.active, st.open[st.active]), breath = breathing(now.air), b = st.open[5];
     // elle garde les pieds dans l'image : aux arrêts, et tant qu'elle repart tout près de nous
     const near = (1 - smooth(6.6, 9.4, st.walker - st.s)) * (1 - st.open[4]), standing = Math.max(near, STOPS[st.active].at ? st.open[st.active] : 0);
     now.pointer = now.pointer.map((v, k) => mix(v, now.aim[k], 1 - Math.exp(-dt * 3)));
     now.charm = mix(now.charm, now.charmTo, 1 - Math.exp(-dt * 5));
     const age = time - now.start;
     scene.draw({
-      s: st.s, time, unit: view.unit, aim: st.aim, foot: { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: standing }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, time),
-      reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(time * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * .6,
+      s: st.s, time: now.air, unit: view.unit, aim: st.aim, foot: { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: standing }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, now.air),
+      reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(now.air * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * .6,
       pointer: now.pointer, charm: now.charm > .01 ? now.charm * (view.tall ? 2 : 1.15) : 0, bloom: now.charm * .06,
     });
     paintTexts(st, main, breath);
@@ -176,6 +177,8 @@ export async function startWalk(root, base) {
     const i = texts.findIndex(el => el.contains(e.target));
     if (i >= 0 && openness(STOPS[i], now.p) < .9) goTo(STOPS[i].id, 'auto');
   });
+  const wind = root.querySelector('[data-wind]'), word = wind.firstElementChild, stop = word.textContent;
+  wind.addEventListener('click', () => { now.still = !now.still; word.textContent = now.still ? wind.dataset.start : stop; });
   // la carte graphique lâche ou l'écran devient minuscule : on passe aux pages illustrées, au même endroit
   function giveUp() {
     const i = Math.max(0, STOPS.findLastIndex(s => s.from - .3 <= now.p));

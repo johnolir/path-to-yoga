@@ -33,6 +33,7 @@
   .trail-day { order: 3; }
   .trail-scroll, .trail-red .trail-scroll { margin: -4.5rem calc(-1 * var(--gutter)) 0; padding: 2.5rem var(--gutter) 0; pointer-events: auto; }
   .trail-blue .trail-scroll { margin-top: -2.5rem; }
+  .trail-red .trail-scroll { margin-top: -3.2rem; }
   .ridge, .trail-red .ridge { min-width: max(100%, calc(var(--days) * 3.1rem)); }
   .trail-mark { width: 4.4rem; }
 }

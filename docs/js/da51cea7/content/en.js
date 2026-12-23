@@ -20,6 +20,7 @@ export const en = {
   },
 
   walk: {
+    wind: { stop: 'Calm the wind', start: 'Let the wind blow', what: 'the animation' },
     start: {
       title: 'When you start\u00a0walking, the\u00a0path appears',
       text: 'Yoga in Bulgarian with Nicole. More than a hundred free practices for every body: for mornings, for evenings and for the days when you only have five minutes.',

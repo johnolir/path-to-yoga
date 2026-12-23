@@ -36,6 +36,7 @@ function walk(t, { base }) {
   return `<div class="walk" id="top" style="--length:${LENGTH}" data-walk>
 <div class="walk-stage" role="group" aria-label="${esc(t.home.walkLabel)}">
 <canvas class="walk-canvas" aria-hidden="true"></canvas>
+<button class="button wind" type="button" data-wind data-start="${esc(t.walk.wind.start)}"><span>${t.walk.wind.stop}</span><span class="visually-hidden"> (${t.walk.wind.what})</span></button>
 ${stops.map((s, i) => s + (sayings[i] ?? '')).join('\n')}
 <div class="thread" aria-hidden="true"><i></i><img src="${base}assets/img/martenitsa.webp" alt="" width="256" height="256"></div>
 </div>
