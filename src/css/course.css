@@ -73,13 +73,31 @@ h2 + .draft { margin-top: .6rem; }
 .list-done { font-size: var(--step-1); line-height: 1.4; font-weight: 520; }
 .price-line strong { display: block; }
 
-@media (max-width: 60rem) {
+@media (max-width: 60rem) and (orientation: portrait), (max-width: 40rem) {
   .course-hero { height: 165lvh; }
   .course-stage { flex-direction: column; align-items: stretch; padding-top: 6rem; }
   .sketch-full.wide { display: none; }
   .sketch-full.tall { display: block; position: relative; flex: 1; min-height: 0; margin-top: .75rem; -webkit-mask: linear-gradient(#0000, #000 3rem); mask: linear-gradient(#0000, #000 3rem); }
   .sketch-full.tall img { object-position: 50% 60%; }
   .course-title { flex: none; width: auto; margin-inline: var(--gutter); gap: .9rem; }
+}
+/* écran bas (téléphone à l'horizontale, zoom) : rien n'est collé, donc rien n'est coupé */
+@media (max-height: 34rem) {
+  .course-hero { height: auto; }
+  .course-stage { position: relative; height: auto; min-height: 100lvh; padding-top: 3.9rem; }
+  .sketch-full.tall { flex: none; height: 16rem; }
+  .course-title { gap: .7rem; }
+  .course-title h1 { font-size: 2.4rem; }
+  .course-title .lead { font-size: 1.125rem; }
+  .course-title .actions { gap: .6rem .9rem; }
+  .course-title .button { min-height: 2.75rem; padding-inline: 1rem 1.5rem; font-size: 1rem; }
+}
+@media (max-height: 34rem) and (min-width: 40.01rem) {
+  .course-stage { padding-bottom: 6.8rem; } /* la page suivante recouvre 6rem */
+  .course-title { width: 54vw; }
+  .sketch-full.wide { left: 12vw; }
+}
+@media (max-width: 60rem) {
   .why .wrap, .week, .week:nth-child(even), .inside .wrap, .taste .wrap, .teacher .wrap, .joining .wrap { grid-template-columns: minmax(0, 1fr); }
   .inside-side img { width: 62%; margin: .5rem auto 0; }
   .mat { aspect-ratio: 4 / 3; }
@@ -121,6 +139,7 @@ h2 + .draft { margin-top: .6rem; }
 @media (min-width: 60.01rem) { .course-title .lead { max-width: 34ch; } }
 @media (max-width: 40rem) and (orientation: portrait) {
   .course-stage { padding-top: 4.8rem; }
+  .course-title h1 { font-size: min(3rem, 13.2vw); }
   .course-title .lead { font-size: var(--step-0); }
   .course-title .actions { gap: .6rem; }
 }

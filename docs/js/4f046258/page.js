@@ -24,7 +24,7 @@ export function startPainting() {
   if (still || !all.length) return;
   const update = () => seen.forEach(el => {
     const r = el.getBoundingClientRect(), track = el.closest('[data-paint-track]')?.getBoundingClientRect(), from = +(el.dataset.paintStart ?? .1);
-    const t = track ? -track.top / (track.height - innerHeight) : (innerHeight * .92 - r.top) / (innerHeight * .55 + r.height * .35);
+    const t = track ? -track.top / Math.max(track.height - innerHeight, innerHeight * .4) : (innerHeight * .92 - r.top) / (innerHeight * .55 + r.height * .35);
     el.style.setProperty('--painted', (from + (el.dataset.paint - from) * Math.min(1, Math.max(0, t))).toFixed(3));
   });
   const io = new IntersectionObserver(es => { es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target)); update(); });
