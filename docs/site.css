@@ -230,12 +230,14 @@ a:hover { text-decoration-color: currentColor; }
   .is-live .stop blockquote { font-size: var(--step-0); }
   .is-live .wind { right: .3rem; top: calc(100svh - 2.1rem); min-height: 2.1rem; padding: 0 1.2rem .1rem .8rem; font-size: 1rem; } /* sous les pieds de Никол, jamais sur elle */
   .wind > :first-child::before { content: ''; position: absolute; inset: -.7rem 0 0; }
-  .is-live .thread { width: 2.6rem; right: .2rem; }
-  .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
-  .thread img { width: 4rem; margin-left: -2rem; }
   .is-live .saying { top: 17svh; padding-inline: var(--gutter) 3.5rem; text-align: left; font-size: var(--step-2); }
 }
 
+@media (max-width: 60rem) and (orientation: portrait), (max-height: 34rem) {
+  .is-live .thread { width: 2.6rem; right: .2rem; }
+  .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
+  .thread img { width: 4rem; margin-left: -2rem; }
+}
 @media (max-width: 30rem) { .words { gap: .45rem .3rem; } .words span { padding-inline: .65rem; } }
 @media (min-width: 60.01rem) {
   .is-live .saying { top: 8svh; max-width: none; font-size: var(--step-2); }
