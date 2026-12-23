@@ -1,0 +1,27 @@
+// Изборът на практика : fonctions pures, partagées par la page (serveur) et le navigateur.
+const TIMES = { any: () => true, short: m => m <= 15, mid: m => m > 15 && m <= 25, long: m => m > 25 };
+const MIDDLE = { any: 15, short: 10, mid: 20, long: 32 };
+
+export const practices = catalog => catalog.filter(v => v.kind !== 'diary' && v.kind !== 'talk');
+
+// { exact: celles qui répondent à tout, near: les plus proches quand il en manque }
+export function choose(catalog, { need, time = 'any', beginner = false }) {
+  const pool = practices(catalog).filter(v => v.needs.includes(need));
+  const fits = v => TIMES[time](v.min) && (!beginner || v.level === 'beginner');
+  const exact = pool.filter(fits);
+  const near = pool.filter(v => !fits(v)).sort((a, b) =>
+    (beginner ? (b.level === 'beginner') - (a.level === 'beginner') : 0) || Math.abs(a.min - MIDDLE[time]) - Math.abs(b.min - MIDDLE[time]));
+  return { exact, near };
+}
+
+export function three(result, page = 0) {
+  const list = result.exact.length ? result.exact : result.near.slice(0, 3);
+  return Array.from({ length: Math.min(3, list.length) }, (_, i) => list[(page * 3 + i) % list.length]);
+}
+
+export const describe = (v, t) => [t.min(v.min), t.levels[v.level], ...v.gear.map(g => t.gear[g])].filter(Boolean).join(', ');
+
+export function results(list, t, lang, base) {
+  const link = v => `href="https://www.youtube.com/watch?v=${v.id}" data-play="${v.id}"`;
+  return list.map((v, i) => `<li class="pick"><a ${link(v)}><img src="${base}assets/thumbs/${v.id}.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="pick-text"><strong>${v[lang]}</strong><span>${describe(v, t)}</span></span></a></li>`).join('');
+}

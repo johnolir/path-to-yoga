@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>…</title><canvas id="c"></canvas>
+<script type="module">
+// Images fixes tirées du paysage : ?v=<vue>. Chaque vue = { w, h, ...paramètres de scene.draw }.
+import { createScene } from '../src/js/scene/index.js';
+import { LAST_MAT_S, NEST, pathX } from '../src/js/scene/relief.js';
+import { NIGHT } from '../src/js/scene/light.js';
+
+const at = '../src/assets/scene/', name = new URLSearchParams(location.search).get('v') ?? 'night';
+const load = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = at + f; });
+const cell = (c, nx, ny) => [(c % nx) / nx, Math.floor(c / nx) / ny, (c % nx + 1) / nx, (Math.floor(c / nx) + 1) / ny];
+const M = 512 / 235;
+const pose = (c, s) => ({ tex: 'pose', uv: cell(c, 4, 2), s, w: M, h: M, foot: .035 });
+const animal = (c, s, dx) => ({ tex: 'extras', uv: cell(c, 4, 4), s, dx, w: 1.05, h: 1.05, foot: .03 });
+const walker = (c, s) => ({ tex: 'walk', uv: cell(c, 8, 4), s, w: .975, h: 1.95, foot: .02 });
+const look = (s, x = pathX(s)) => ({ x, s, weight: .85 });
+const FEET = { y: .9, weight: 1 }, STORY = { w: 1280, h: 800, zoom: 1.2, foot: FEET }, WEEK = { w: 1400, h: 1000, zoom: 1.45, foot: FEET }, T = LAST_MAT_S;
+
+const VIEWS = {
+  night: { w: 2400, h: 1200, s: 96, light: NIGHT, fall: [0, 0, 1], shift: [.34, -.1], charm: 1 },
+  teaser: { w: 1920, h: 1000, s: 84, fall: [0, 0, 0], shift: [.14, -.06] },
+  // la page du cours
+  hero: { w: 1920, h: 1080, s: -7.5, shift: [.42, .02], cut: [1, 0, .475], amt: 1, fall: [0, 0, 0] },
+  'hero-tall': { w: 900, h: 1100, s: -7.5, shift: [0, 0], cut: [0, -1, -.9], amt: 1, zoom: .95, fall: [0, 0, 0] },
+  share: { w: 1200, h: 630, s: -7.5, shift: [.42, .14], cut: [1, 0, .47], amt: 1, zoom: 1.25, people: [walker(28, 9)] },
+  week1: { ...WEEK, s: 12.2, aim: look(17.6), people: [pose(7, 17.6)] },
+  week2: { ...WEEK, s: 32.2, aim: look(38), people: [pose(5, 38)], fall: [.6, 0, 0] },
+  week3: { ...WEEK, s: 53, aim: look(58.6), people: [pose(1, 58.6)], fall: [0, .8, 0] },
+  week4: { ...WEEK, s: 101.2, zoom: 1.12, foot: { y: .84, weight: 1 }, aim: look(T), people: [pose(6, T), animal(1, 107.2, -1.95)], fall: [0, 0, .8], charm: 1 },
+  // sans WebGL ou sans animation : une image par étape
+  start: { ...STORY, s: -7.5, zoom: 1, foot: null, people: [walker(28, 9)] },
+  first: { ...STORY, s: 11.4, aim: look(17.6), people: [pose(0, 17.6)] },
+  begin: { ...STORY, s: 31.6, aim: look(38), people: [pose(3, 38)], fall: [1, 0, 0] },
+  strength: { ...STORY, s: 52.2, aim: look(58.6), people: [pose(1, 58.6)], fall: [0, 1, 0] },
+  stork: { ...STORY, s: 67.2, zoom: 1, foot: null, aim: look(NEST.s, pathX(NEST.s) + NEST.dx + .6), people: [walker(16, 74.5)] },
+  breath: { ...STORY, s: 84.4, aim: look(91), people: [pose(4, 91), animal(2, 90.8, -1.75)] },
+  tree: { ...STORY, s: 101.4, zoom: 1, foot: { y: .84, weight: 1 }, aim: look(T), people: [animal(1, 107.2, -1.95)], fall: [0, 0, 1], charm: 1 },
+};
+const v = VIEWS[name];
+if (!v) throw new Error('vue inconnue : ' + name + ' ; choix : ' + Object.keys(VIEWS).join(', '));
+const scene = createScene(document.getElementById('c'), { atlas: await load('plants.webp'), walk: await load('walk.webp'), mat: await load('mat.webp'), debug: true });
+scene.addTexture('pose', await load('poses.webp'));
+scene.addTexture('extras', await load('extras.webp'));
+scene.resize(v.w, v.h);
+scene.draw({ time: 12, unit: v.h / 900, amt: 0, ...v });
+document.title = 'ok';
+window.exportPNG = async () => document.getElementById('c').toDataURL('image/png');
+</script>

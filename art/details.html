@@ -1,0 +1,75 @@
+<!doctype html><meta charset="utf-8"><title>…</title><canvas id="c"></canvas>
+<script type="module">
+// Détails peints : ?d=branch (la branche des commentaires), mark-green|mark-blue|mark-red (pierre balisée),
+// sign|sign-on (bras de poteau indicateur), post (le poteau), wipe (masque : aquarelle à gauche, papier nu à droite), portrait (masque de la grande photo).
+import { Sheet, fbm, vnoise } from './paint.js';
+import { TAU, strokes } from './strokes.js';
+const d = new URLSearchParams(location.search).get('d'), c = document.getElementById('c');
+const show = s => { c.width = s.w; c.height = s.h; c.getContext('2d').drawImage(s.toCanvas(), 0, 0); };
+if (d === 'branch') {
+  const W = 2000, H = 500, { R, blob, petal, leaf, flower, line, dots } = strokes(21), s = new Sheet(W, H, 77);
+  const at = t => [W * (1.02 - t * .93), 168 + Math.sin(t * 5.2) * 34 + t * 30], main = Array.from({ length: 40 }, (_, i) => at(i / 39));
+  const twigs = Array.from({ length: 15 }, (_, i) => { const t = .05 + i / 15 * .92, [x, y] = at(t), up = i % 2 ? 1 : -1, l = 70 + R() * 90, a = up * (.55 + R() * .5); return Array.from({ length: 9 }, (_, k) => [x - Math.cos(a) * l * k / 8, y + Math.sin(a) * l * k / 8 - Math.sin(k / 8 * Math.PI) * 10]); });
+  s.wash(g => { line(g, main, 34, 7); twigs.forEach(t => line(g, t, 9, 3)); }, { color: '#8a6a62', density: 1.05, edge: 1, edgeR: 4, warp: 5, mottle: .8 });
+  s.wash(g => line(g, main.map(([x, y]) => [x, y + 6]), 14, 3), { color: '#5b4350', density: .7, edge: .6, warp: 6, warpF: .06 });
+  const tips = [...twigs.map(t => t[8]), ...twigs.map(t => t[5]), ...main.filter((_, i) => i % 4 === 2)];
+  s.wash(g => tips.forEach(([x, y]) => blob(g, x, y, 34 + R() * 30, .6)), { color: '#f4bfae', density: .5, edge: .6, edgeR: 6, warp: 12, warpF: .026, mottle: .9 });
+  s.wash(g => tips.forEach(([x, y]) => { for (let i = 0; i < 2; i++) leaf(g, x + (R() - .5) * 50, y + (R() - .5) * 40, 30 + R() * 22, 10, R() * TAU); }), { color: '#a9b46a', density: .8, edge: 1, edgeR: 3, warp: 3 });
+  s.wash(g => tips.forEach(([x, y]) => blob(g, x + (R() - .5) * 50, y + (R() - .5) * 40, 14 + R() * 24, .55)), { color: '#ea949b', density: .5, edge: .8, edgeR: 4, warp: 8 });
+  s.wash(g => tips.forEach(([x, y]) => { for (let i = 0; i < 3; i++) flower(g, x + (R() - .5) * 84, y + (R() - .5) * 66, 17 + R() * 11); }), { color: '#f8d3cd', density: .34, edge: 1.6, edgeR: 3, warp: 2.4, lift: .85 });
+  s.wash(g => tips.forEach(([x, y]) => dots(g, 7, x, y, 48, 38, 1.4, 3)), { color: '#8f2f4a', density: 1.05, edge: .3, edgeR: 1, warp: 1 });
+  s.wash(g => { for (let i = 0; i < 16; i++) petal(g, R() * W, 330 + R() * 150, 12 + R() * 6, 6, R() * TAU); }, { color: '#f0a7ae', density: .55, edge: 1.2, edgeR: 2, warp: 1.5 });
+  show(s);
+} else if (d.startsWith('sign')) {
+  const on = d === 'sign-on', { R, line, dots } = strokes(on ? 52 : 51), s = new Sheet(760, 128, 61), body = g => { g.beginPath(); g.moveTo(16, 18); g.lineTo(648, 13); g.lineTo(742, 64); g.lineTo(648, 115); g.lineTo(18, 110); g.closePath(); g.fill(); };
+  s.wash(body, { color: on ? '#8e1f42' : '#f4c257', density: on ? 1 : .92, edge: 1.1, edgeR: 4, warp: 4, warpF: .03, mottle: .55 });
+  s.wash(g => { for (let i = 0; i < 9; i++) { const y = 26 + i * 9.4 + R() * 4; line(g, Array.from({ length: 12 }, (_, k) => [30 + k * 54, y + Math.sin(k * .9 + i) * 2.4]), 1.6, 1); } }, { color: on ? '#5d0f2a' : '#c98f35', density: .3, edge: .3, warp: 3 });
+  s.wash(g => { g.beginPath(); g.moveTo(648, 13); g.lineTo(742, 64); g.lineTo(648, 115); g.closePath(); g.fill(); }, { color: on ? '#f4c257' : '#c4202f', density: 1, edge: 1, edgeR: 3, warp: 4, lift: .95 });
+  s.wash(g => dots(g, 2, 36, 64, 4, 30, 3.4, 4.2), { color: '#4a3340', density: 1.2, edge: .4, warp: .6 });
+  show(s);
+} else if (d === 'post') {
+  const { R, line } = strokes(57), s = new Sheet(84, 1100, 63);
+  s.wash(g => { g.beginPath(); g.moveTo(20, 1096); g.lineTo(22, 40); g.lineTo(42, 8); g.lineTo(63, 38); g.lineTo(66, 1096); g.fill(); }, { color: '#b58a6c', density: .95, edge: 1, edgeR: 4, warp: 5, warpF: .02, mottle: .9 });
+  s.wash(g => { for (let i = 0; i < 8; i++) line(g, Array.from({ length: 26 }, (_, k) => [26 + i * 5 + Math.sin(k * .6 + i * 2) * 2, 46 + k * 42]), 2 + R() * 2, 1.4); }, { color: '#6b4c4a', density: .42, edge: .4, warp: 3 });
+  show(s);
+} else if (d === 'wipe-up') {
+  // comme wipe, mais la peinture monte du bas
+  const W = 700, H = 1500, g = Object.assign(c, { width: W, height: H }).getContext('2d'), im = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = (y / H - .5) + (fbm(x * .009, y * .006, 5, 4) - .5) * .2 + (vnoise(x * .06, y * .05, 8) - .5) * .015, k = Math.max(0, Math.min(1, v / .02 + .5));
+    im.data[(y * W + x) * 4 + 3] = 255 * k * k * (3 - 2 * k);
+  }
+  g.putImageData(im, 0, 0);
+} else if (d === 'torn') {
+  // masque : le haut de la nuit, déchiré et répétable en largeur
+  const W = 1400, H = 112, g = Object.assign(c, { width: W, height: H }).getContext('2d'), im = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = x / W * TAU, n = (k, s) => fbm(40 + Math.cos(a) * k, 40 + Math.sin(a) * k, s) - .5, k = Math.max(0, Math.min(1, (y - 40 - n(5, 3) * 60 - n(38, 5) * 16) / 3 + .5));
+    im.data[(y * W + x) * 4 + 3] = 255 * k;
+  }
+  g.putImageData(im, 0, 0);
+} else if (d === 'portrait') {
+  // masque de la grande photo : aquarelle mouillée à gauche, bords déchirés en haut et en bas, plein à droite
+  const W = 1400, H = 900, g = Object.assign(c, { width: W, height: H }).getContext('2d'), im = g.createImageData(W, H), ss = v => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const n = (fbm(x * .007, y * .007, 9, 4) - .5) * 2, f = (fbm(x * .05, y * .05, 4, 3) - .5) * 2, left = x - 105 - n * 105 - f * 14 - Math.sin(y / H * Math.PI) * -26, top = y - 30 - n * 22 - f * 12, low = H - 1 - y - 34 - (fbm(x * .008, 40, 6, 4) - .5) * 60 - f * 12;
+    im.data[(y * W + x) * 4 + 3] = 255 * ss(left / 7 + .5) * ss(top / 3 + .5) * ss(low / 3 + .5);
+  }
+  g.putImageData(im, 0, 0);
+} else if (d === 'wipe') {
+  const W = 1600, H = 500, g = Object.assign(c, { width: W, height: H }).getContext('2d'), im = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = (.5 - x / W) + (fbm(x * .006, y * .006, 5, 4) - .5) * .3 + (vnoise(x * .05, y * .05, 8) - .5) * .02, k = Math.max(0, Math.min(1, v / .03 + .5));
+    im.data[(y * W + x) * 4 + 3] = 255 * k * k * (3 - 2 * k);
+  }
+  g.putImageData(im, 0, 0);
+} else {
+  const { blob } = strokes(33), s = new Sheet(240, 190, 41), color = { 'mark-green': '#2f7d55', 'mark-blue': '#2f6ea3', 'mark-red': '#c4202f' }[d];
+  s.wash(g => blob(g, 120, 98, 108, .16, 11, .74), { color: '#b3adb8', density: .85, edge: 1.1, edgeR: 6, warp: 8, mottle: 1 });
+  s.wash(g => blob(g, 140, 132, 76, .4, 9, .5), { color: '#857c92', density: .4, edge: .7, edgeR: 5, warp: 9 });
+  s.wash(g => g.fillRect(70, 62, 96, 66), { color: '#fbf8f4', density: .2, edge: .3, warp: 5, lift: .96 });
+  s.wash(g => g.fillRect(70, 84, 96, 22), { color, density: 1, edge: .8, edgeR: 3, warp: 5, mottle: .7 });
+  show(s);
+}
+document.title = 'ok'; window.exportPNG = async () => c.toDataURL('image/png');
+</script>

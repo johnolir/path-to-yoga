@@ -1,0 +1,38 @@
+/* Les mots des spectatrices, attachés à la branche comme des мартеници. */
+.community { padding-bottom: calc(var(--section) * .6); overflow-x: clip; }
+.community-text { display: grid; gap: 1.1rem; }
+.community-text h2 { font-size: var(--step-4); font-weight: 600; letter-spacing: -.02em; }
+.branch-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; }
+.branch { position: relative; min-width: 68rem; }
+.branch-art { width: 100%; }
+.tags { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; margin-top: calc(-14.6% - 1rem); padding: 0 max(var(--gutter), (100vw - 84rem) / 2) 3rem; align-items: start; }
+.tags li { --cord: 9rem; position: relative; padding-top: var(--cord); transform-origin: 50% 0; scroll-snap-align: center; }
+.tags li:nth-child(1) { --cord: 11rem; }
+.tags li:nth-child(2) { --cord: 7rem; }
+.tags li:nth-child(3) { --cord: 13.5rem; }
+.tags li:nth-child(4) { --cord: 8rem; }
+.tags li:nth-child(5) { --cord: 12rem; }
+.tags li::before { content: ''; position: absolute; top: 0; left: calc(50% - 2.5px); width: 5px; height: calc(var(--cord) + .9rem); z-index: 1; border-radius: 2px; background: repeating-linear-gradient(-52deg, #c4202f 0 5px, #a51526 5px 6px, #fffaf6 6px 11px, #d9d3e6 11px 12px); }
+.tags figure { position: relative; padding: 2rem 1.4rem 1.3rem; }
+.tags figure::after { content: ''; position: absolute; top: -1.35rem; left: calc(50% - 1.6rem); width: 3.2rem; aspect-ratio: 1; background: url(assets/img/blossom.webp) center / contain no-repeat; z-index: 2; rotate: calc(var(--i, 0) * 40deg); }
+.tags figure::before { content: ''; position: absolute; inset: -.2rem; z-index: -1; background: #fbe3d6; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
+.tags li:nth-child(even) figure::before { background: #e3eedd; }
+.tags blockquote { line-height: 1.36; font-weight: 520; }
+.tags figcaption { margin-top: .5rem; font-size: var(--step--1); }
+.tags figcaption a { font-weight: 560; color: var(--ink-soft); display: inline-block; padding-block: .35rem; }
+.branch.is-in .tags li { animation: sway 3.4s cubic-bezier(.36, 0, .3, 1) both; animation-delay: calc(var(--i, 0) * .12s); }
+.tags li:nth-child(2) { --i: 2; } .tags li:nth-child(3) { --i: 1; } .tags li:nth-child(4) { --i: 3; } .tags li:nth-child(5) { --i: 1.5; }
+@keyframes sway { 0% { transform: rotate(3.4deg); } 24% { transform: rotate(-2.4deg); } 48% { transform: rotate(1.4deg); } 72% { transform: rotate(-.6deg); } 100% { transform: none; } }
+.community-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; }
+
+.faq .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; }
+.faq details { border-bottom: 1.5px solid var(--line); }
+.faq summary { display: flex; justify-content: space-between; gap: 1.5rem; padding: 1.15rem 0; font-size: var(--step-1); font-weight: 600; line-height: 1.25; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; flex: none; width: 1.3rem; height: 1.3rem; margin-top: .25rem; background: var(--thread); clip-path: polygon(42% 0, 58% 2%, 57% 42%, 100% 43%, 98% 58%, 58% 57%, 57% 100%, 42% 98%, 43% 57%, 0 58%, 2% 42%, 43% 43%); transition: transform .35s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details > div { padding: 0 3rem 1.5rem 0; display: grid; gap: .6rem; }
+.faq-side { position: sticky; top: 7rem; }
+.faq-side figure { margin-top: 2.5rem; max-width: 19rem; }
+.faq-side figcaption { margin-top: .6rem; }
+@media (max-width: 60rem) { .faq-side { position: static; } .faq-side figure { max-width: 13rem; margin-top: 1.5rem; } .faq .wrap { grid-template-columns: 1fr; } .faq details > div { padding-right: 0; } .branch { min-width: 74rem; } }

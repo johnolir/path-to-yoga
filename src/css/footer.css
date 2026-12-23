@@ -1,0 +1,13 @@
+/* La nuit tombe sur le même paysage. */
+.footer { position: relative; isolation: isolate; color: #f7f1f4; background: linear-gradient(#0000 24rem, #1b2145 24rem); margin-top: calc(var(--section) * .4); }
+.footer::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; aspect-ratio: 2400 / 1180; min-height: 44rem; max-width: 100%; background: linear-gradient(#1b214500 62%, #1b2145), url(assets/img/night.webp) 72% 0 / cover no-repeat; -webkit-mask: url(assets/img/torn.webp) top / 1400px 100% repeat-x; mask: url(assets/img/torn.webp) top / 1400px 7rem repeat-x, linear-gradient(#0000 6.9rem, #000 6.9rem); }
+.footer .wrap { padding-block: clamp(9rem, 15vw, 15rem) 2.5rem; }
+.footer-namaste { font-size: clamp(4.2rem, 10.5vw, 10rem); font-weight: 560; line-height: .95; letter-spacing: -.03em; color: #ffe3cf; }
+.footer-smile { margin-top: 1rem; font-size: var(--step-2); font-weight: 560; line-height: 1.15; max-width: 20ch; text-wrap: balance; }
+.footer-word { margin-top: .8rem; font-size: var(--step-1); }
+.footer-row { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 6rem); margin-top: clamp(9rem, 19vw, 20rem); align-items: end; }
+.footer-links { display: grid; grid-template-columns: repeat(2, max-content); gap: .1rem 2.5rem; }
+.footer-links a { display: inline-block; padding-block: .5rem; font-weight: 600; }
+.footer-notes { display: grid; gap: .8rem; font-size: var(--step--1); color: #e2dcec; }
+.footer :focus-visible { outline-color: #ffcfa3; }
+@media (max-width: 60rem) { .footer-row { grid-template-columns: 1fr; margin-top: 15rem; } .footer::before { min-height: 40rem; background-position: 0 0, 68% 0; } }

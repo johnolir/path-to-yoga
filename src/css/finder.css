@@ -1,0 +1,66 @@
+/* Посока : le poteau indicateur des sentiers, et trois pratiques au bout du chemin. */
+.finder .lead { margin-top: 1rem; }
+.finder-form { display: grid; grid-template-columns: minmax(17rem, 23rem) 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(2.5rem, 5vw, 4rem); align-items: start; }
+.signpost { position: relative; display: grid; gap: .3rem; padding: 3.2rem 0 5rem; }
+.signpost::before { content: ''; position: absolute; top: 0; bottom: 0; left: 3.4rem; width: 2.9rem; background: url(assets/img/post.webp) top / 100% auto; -webkit-mask: linear-gradient(#000 calc(100% - 4rem), #0000); mask: linear-gradient(#000 calc(100% - 4rem), #0000); }
+.arm { position: relative; display: block; width: fit-content; min-width: 14.5rem; cursor: pointer; transform: rotate(var(--tilt, -.8deg)); transform-origin: 4.8rem 50%; transition: transform .45s var(--ease); }
+.arm:nth-of-type(2n) { --tilt: 1deg; margin-left: 1.1rem; }
+.arm:nth-of-type(3n) { --tilt: -1.4deg; margin-left: .4rem; min-width: 15.8rem; }
+.arm:nth-of-type(5n) { --tilt: .5deg; margin-left: 1.6rem; }
+.arm input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.arm span { display: flex; align-items: center; min-height: 3.5rem; padding: .2rem 4.2rem .35rem 2.5rem; font-weight: 640; line-height: 1.1; background: url(assets/img/sign.webp) center / 100% 100% no-repeat; }
+.arm:hover { transform: rotate(var(--tilt)) translateX(.35rem); }
+.arm:has(:checked) { transform: translateX(1rem); }
+.arm :checked + span { background-image: url(assets/img/sign-on.webp); color: #fff; }
+.arm :focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 1px; }
+
+.finder-more { display: flex; flex-wrap: wrap; gap: 1.1rem 2.5rem; align-items: end; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips legend { margin-bottom: .55rem; font-weight: 620; }
+.chips label { position: relative; cursor: pointer; }
+.chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.chips span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
+.chips label:hover span { border-color: var(--ink); }
+.chips :checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.chips :focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }
+.check { display: flex; align-items: center; gap: .7rem; min-height: 2.9rem; cursor: pointer; font-weight: 560; }
+.check input { appearance: none; flex: none; width: 1.7rem; height: 1.7rem; margin: 0; border: 1.5px solid var(--ink); border-radius: .5rem .65rem .45rem .6rem; display: grid; place-content: center; cursor: pointer; }
+.check input::before { content: ''; width: 1rem; height: 1rem; background: var(--thread); clip-path: polygon(8% 52%, 24% 38%, 42% 60%, 82% 8%, 96% 22%, 44% 94%); transform: scale(0); transition: transform .2s var(--ease); }
+.check input:checked::before { transform: none; }
+
+.finder-status { margin: 1.75rem 0 1rem; color: var(--ink-soft); font-size: var(--step--1); }
+.picks { display: grid; grid-template-columns: 1.75fr 1fr; gap: 1.5rem clamp(1.25rem, 2.5vw, 2.25rem); margin-bottom: 1.5rem; }
+.pick:first-child { grid-row: span 2; }
+.pick:first-child img { aspect-ratio: 5 / 4; }
+.pick a { display: block; text-decoration: none; }
+.pick img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; transition: transform .6s var(--ease); }
+.pick a:hover img { transform: scale(1.015) rotate(-.3deg); }
+.pick-text { display: block; margin-top: .5rem; line-height: 1.3; }
+.pick-text strong { display: block; font-weight: 640; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .18em; text-decoration-thickness: .08em; transition: text-decoration-color .2s; text-wrap: balance; }
+.pick a:hover strong { text-decoration-color: currentColor; }
+.pick-text span { font-size: var(--step--1); color: var(--ink-soft); }
+.pick:first-child strong { font-size: var(--step-1); }
+.picks.is-new .pick { animation: dry .55s var(--ease) both; }
+.picks.is-new .pick:nth-child(2) { animation-delay: .07s; }
+.picks.is-new .pick:nth-child(3) { animation-delay: .14s; }
+@keyframes dry { from { opacity: 0; filter: saturate(1.8) blur(3px); } }
+
+@media (max-width: 60rem) {
+  .finder-form { grid-template-columns: 1fr; gap: 1.5rem; }
+  .signpost { grid-template-columns: 1fr 1fr; gap: .15rem 0; padding: 2.6rem 0 3.5rem; margin-inline: -.6rem; }
+  .signpost::before { left: calc(50% - 1.15rem); width: 2.3rem; }
+  .arm, .arm:nth-of-type(n) { width: 100%; min-width: 0; margin: 0; transform-origin: 0 50%; }
+  .arm:nth-of-type(2n) { left: -.5rem; }
+  .arm:nth-of-type(2n + 1) { left: .5rem; }
+  .arm span { min-height: 3.1rem; padding: .2rem 2.2rem .3rem 1.25rem; font-size: 1.0625rem; isolation: isolate; position: relative; }
+  .arm:nth-of-type(2n + 1) span { padding: .2rem 1.25rem .3rem 2.2rem; background: none; justify-content: flex-end; text-align: right; }
+  .arm:nth-of-type(2n + 1) span::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(assets/img/sign.webp) center / 100% 100%; transform: scaleX(-1); }
+  .arm:nth-of-type(2n + 1) :checked + span::before { background-image: url(assets/img/sign-on.webp); }
+  .arm:has(:checked) { transform: none; }
+}
+@media (max-width: 40rem) {
+  .picks { grid-template-columns: 1fr; gap: 1.1rem; }
+  .pick:first-child img { aspect-ratio: 16 / 10; }
+  .pick:not(:first-child) a { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; align-items: center; }
+  .pick:not(:first-child) .pick-text { margin: 0; }
+}

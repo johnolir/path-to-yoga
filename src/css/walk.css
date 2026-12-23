@@ -1,0 +1,70 @@
+/* La marche. Sans WebGL ou avec moins d'animations, chaque arrêt est une page illustrée ;
+   avec .is-live, la scène reste collée à l'écran et le défilement fait avancer sur le chemin. */
+.stop { display: grid; gap: 1.5rem clamp(2rem, 5vw, 5rem); padding-block: clamp(2.5rem, 6vw, 5rem); width: min(100% - 2 * var(--gutter), 78rem); margin-inline: auto; align-items: center; }
+.stop-text > * + * { margin-top: 1.1rem; }
+.stop-text h1, .stop-text h2 { font-size: var(--step-3); }
+.stop-start h1 { font-size: clamp(2.5rem, 1.2rem + 3.9vw, 5.2rem); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; }
+.stop-text .when { font-size: var(--step--1); font-weight: 600; color: var(--ink-soft); }
+.stop-text h2 + .when { margin-top: .5rem; }
+.stop-text .actions { display: flex; flex-wrap: wrap; gap: .9rem 1.4rem; margin-top: 1.8rem; }
+.stop-text .actions { align-items: center; }
+.stop-text .text-link { padding-block: .45rem; }
+.stop blockquote { font-size: var(--step-1); line-height: 1.36; font-weight: 480; }
+.stop blockquote cite { display: block; margin-top: .4rem; font-size: var(--step--1); font-style: normal; font-weight: 460; color: var(--ink-soft); }
+.stop-picture { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
+.saying { width: min(100% - 2 * var(--gutter), 60rem); margin: 2rem auto; font-size: var(--step-2); font-weight: 560; line-height: 1.15; text-align: center; text-wrap: balance; }
+.walk-canvas, .thread, .breath-guide { display: none; }
+.stop-start { padding-top: 7.5rem; }
+@media (min-width: 60rem) { .stop { grid-template-columns: 5fr 7fr; } .stop[data-side=right] .stop-picture { order: -1; } }
+
+.is-live .walk { height: calc((var(--length) + 1) * 100svh); }
+.is-live .walk-stage { position: sticky; top: 0; height: 100svh; overflow: clip; contain: layout paint; }
+.is-live .walk-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.is-live .stop-picture { display: none; }
+.is-live .stop { position: absolute; inset: 0; width: auto; margin: 0; padding: 5.5rem var(--gutter) 2.5rem; display: flex; align-items: center; pointer-events: none; }
+.is-live .stop[data-side=right] { justify-content: flex-end; padding-right: max(var(--gutter), 7rem); }
+.is-live .stop-text { width: min(31rem, 39vw); -webkit-mask-image: var(--wipe); mask-image: var(--wipe); margin: -1rem; padding: 1rem; }
+.is-live .stop-start .stop-text { width: min(44rem, 46vw); }
+.stop-start .lead { max-width: 33ch; }
+.is-live .stop.is-open .stop-text { pointer-events: auto; }
+.is-live .saying { position: absolute; margin: 0; top: 15svh; left: 0; right: 0; width: auto; padding-inline: max(var(--gutter), 12vw); font-size: var(--step-3); font-weight: 600; pointer-events: none; -webkit-mask-image: var(--wipe); mask-image: var(--wipe); padding-block: .3em; }
+.saying small { display: block; margin-top: .5rem; font-size: var(--step--1); font-weight: 460; }
+
+/* Le fil de la мартеница : c'est lui qui montre où on en est. */
+.is-live .thread { display: block; position: absolute; z-index: 2; right: clamp(.6rem, 2.4vw, 2.6rem); bottom: 100%; width: 3.6rem; height: 130svh; transform-origin: 50% 0; will-change: transform; pointer-events: none; transition: opacity .3s; }
+.thread i { position: absolute; left: 50%; top: 0; bottom: 5.85rem; width: 5px; margin-left: -2.5px; border-radius: 3px; background: repeating-linear-gradient(-52deg, #c4202f 0 5px, #a51526 5px 6px, #fffaf6 6px 11px, #ddd2dc 11px 12px); }
+.thread img { position: absolute; bottom: 0; left: 50%; width: 6rem; max-width: none; margin-left: -3rem; transform-origin: 50% 0; }
+
+.is-live .breath-guide { display: grid; font-size: var(--step-2); font-weight: 600; line-height: 1.1; }
+.breath-guide span { grid-area: 1 / 1; opacity: 0; transition: opacity .9s; }
+.breath-guide.is-in .in, .breath-guide:not(.is-in) .out { opacity: 1; }
+
+.voice-text { font-size: var(--step-1); line-height: 1.35; font-weight: 480; }
+.is-live .voice-text { display: none; }
+.is-live .voice-text.is-on { display: block; }
+.is-live .thread.is-free { opacity: 0; }
+
+.words { display: flex; flex-wrap: wrap; gap: .5rem .55rem; }
+.words legend { margin-bottom: .7rem; font-weight: 620; }
+.words label { position: relative; cursor: pointer; }
+.words input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.words span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.2rem 1.5rem 1.3rem 1.6rem; background: var(--paper); transition: background-color .2s, border-color .2s; }
+.words label:hover span { border-color: var(--ink); }
+.words input:checked + span { background: var(--thread); border-color: var(--thread); color: #fff; font-weight: 600; }
+.words input:focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }
+.tied { font-size: var(--step-1); line-height: 1.36; font-weight: 480; }
+
+@media (max-width: 60rem) {
+  .is-live .stop, .is-live .stop[data-side=right] { align-items: flex-start; justify-content: flex-start; padding: 5rem var(--gutter) 0; }
+  .is-live .stop-text, .is-live .stop-start .stop-text { width: 100%; max-width: 34rem; }
+  .is-live .stop-text > * + * { margin-top: .75rem; }
+  .is-live .stop-text .actions { margin-top: 1.1rem; }
+  .is-live .stop-start .lead { font-size: 1.08rem; line-height: 1.4; }
+  .stop-start .button { padding-inline: 1rem 1.4rem; font-size: 1rem; }
+  .stop-start .actions { gap: .7rem; }
+  .is-live .stop blockquote { font-size: var(--step-0); }
+  .is-live .thread { width: 2.6rem; right: .2rem; }
+  .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
+  .thread img { width: 4rem; margin-left: -2rem; }
+  .is-live .saying { top: 17svh; padding-inline: var(--gutter) 3.5rem; text-align: left; font-size: var(--step-2); }
+}

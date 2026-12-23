@@ -1,0 +1,11 @@
+{
+  "name": "path-to-yoga",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype du site de Никол, « Път към йога »",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --test"
+  }
+}

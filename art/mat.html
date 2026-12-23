@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><canvas id=c width=256 height=1024></canvas><script>
+// Le mandala gravé de sa постелка : anneaux de pétales, bande de zigzags, deux frises aux bouts. Blanc = trait.
+const g=document.getElementById('c').getContext('2d'),T=Math.PI*2;g.fillStyle='#000';g.fillRect(0,0,256,1024);g.strokeStyle=g.fillStyle='#fff';g.lineJoin=g.lineCap='round';
+// le tapis fait 2 m sur 8 m dans la scène : 128 px/m dans les deux sens
+const ring=(r,w)=>{g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,T);g.stroke()};
+const petals=(r0,r1,n,w,fat=1)=>{g.lineWidth=w;for(let i=0;i<n;i++){g.save();g.rotate(i/n*T);const h=r0*Math.sin(Math.PI/n)*fat;g.beginPath();g.moveTo(0,-r0);g.bezierCurveTo(-h*1.25,-(r0+(r1-r0)*.35),-h*.55,-(r0+(r1-r0)*.8),0,-r1);g.bezierCurveTo(h*.55,-(r0+(r1-r0)*.8),h*1.25,-(r0+(r1-r0)*.35),0,-r0);g.stroke();g.restore()}};
+const zig=(r0,r1,n,w)=>{g.lineWidth=w;g.beginPath();for(let i=0;i<=n*2;i++){const a=i/(n*2)*T,r=i%2?r1:r0;g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}g.stroke()};
+const mandala=(y,k)=>{g.save();g.translate(128,y);g.scale(k,k);ring(7,5);petals(9,34,8,4,1.5);ring(37,4);petals(38,66,12,4,1.35);ring(69,3);petals(70,92,18,3.6,1.4);ring(95,3);zig(97,108,28,3.4);ring(111,4);for(let i=0;i<24;i++){g.save();g.rotate((i+.5)/24*T);g.beginPath();g.arc(0,-82,2.2,0,T);g.fill();g.restore()}g.restore()};
+mandala(512,1.02);
+for(const s of[1,-1]){g.save();g.translate(0,s>0?0:1024);g.scale(1,s);g.lineWidth=4;for(const y of[34,96,300,330]){g.beginPath();g.moveTo(14,y);g.lineTo(242,y);g.stroke()}g.lineWidth=3.6;g.beginPath();for(let i=0;i<=16;i++)g[i?'lineTo':'moveTo'](14+i*14.25,i%2?46:84);g.stroke();for(let i=0;i<8;i++){g.beginPath();g.arc(28+i*28.5,315,7,0,T);g.stroke()}
+g.save();g.translate(128,198);g.scale(.62,.62);petals(20,86,12,6,1.6);ring(17,6);ring(96,5);zig(104,122,20,5);g.restore();g.restore()}
+g.lineWidth=5;g.strokeRect(8,10,240,1004);
+document.title='ok';window.exportPNG=async()=>document.getElementById('c').toDataURL('image/png');
+</script>

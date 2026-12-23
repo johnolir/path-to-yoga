@@ -1,0 +1,86 @@
+/* Le croquis au crayon qui se peint quand on avance. */
+.teaser { position: relative; padding-top: var(--section); }
+.teaser-text { display: grid; gap: 1.1rem; position: relative; z-index: 1; }
+.teaser-text h2 { max-width: 15ch; }
+.sketch { position: relative; width: min(100%, 110rem); aspect-ratio: 1920 / 1000; margin: clamp(1.5rem, 3vw, 3rem) auto 0; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
+.sketch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sketch .painted { --w: calc((1 - var(--painted, .55)) * 100%); -webkit-mask: url(assets/img/wipe.webp) var(--w) 0 / 200% 100% no-repeat; mask: url(assets/img/wipe.webp) var(--w) 0 / 200% 100% no-repeat; }
+@media (max-width: 60rem) { .sketch { width: 100%; aspect-ratio: 1 / .92; margin-top: 1.5rem; } .sketch img { object-position: 38% 50%; } }
+
+/* Page du cours */
+.course-hero { height: 190svh; }
+.course-stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; align-items: center; }
+.sketch-full { position: absolute; inset: 0; }
+.sketch-full img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; }
+.sketch-full .painted { -webkit-mask: url(assets/img/wipe-up.webp) 0 calc(var(--painted, .5) * 100%) / 100% 200% no-repeat; mask: url(assets/img/wipe-up.webp) 0 calc(var(--painted, .5) * 100%) / 100% 200% no-repeat; }
+.sketch-full.tall { display: none; }
+.course-title { position: relative; width: min(36rem, 44vw); margin-left: max(var(--gutter), (100vw - 78rem) / 2); display: grid; gap: 1.2rem; }
+.course-title h1 { font-size: clamp(3rem, 1.8rem + 5.2vw, 6.4rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.actions { display: flex; flex-wrap: wrap; gap: .9rem 1.4rem; align-items: center; }
+.draft { font-size: var(--step--1); color: var(--ink-soft); max-width: 44ch; }
+
+.why .wrap { display: grid; grid-template-columns: 4fr 8fr; gap: 2rem clamp(2rem, 6vw, 6rem); }
+.why-text { display: grid; gap: 1rem; align-content: start; }
+.talks { display: grid; gap: clamp(2rem, 4vw, 3.5rem); }
+.ask { font-size: var(--step-1); line-height: 1.36; max-width: 34ch; }
+.answer { margin: .7rem 0 0 clamp(2rem, 7vw, 7rem); font-size: var(--step-2); font-weight: 580; line-height: 1.16; color: var(--berry); max-width: 24ch; text-wrap: balance; }
+.answer strong { display: block; font-size: var(--step--1); font-weight: 600; color: var(--ink-soft); margin-bottom: .2rem; }
+
+.weeks .lead { margin-top: 1rem; }
+.week { display: grid; grid-template-columns: 7fr 5fr; gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: center; margin-top: clamp(3rem, 7vw, 6.5rem); }
+.week:nth-child(even) { grid-template-columns: 5fr 7fr; }
+.week:nth-child(even) .sketch { order: 2; }
+.week .sketch { width: 100%; aspect-ratio: 1400 / 1000; margin: 0; }
+.week-text { display: grid; gap: 1rem; }
+.week h3 { font-size: var(--step-3); line-height: 1.05; }
+.week h3 span { display: block; font-size: var(--step-0); font-weight: 600; color: var(--ink-soft); margin-bottom: .5rem; letter-spacing: 0; }
+.week-text ul { display: grid; gap: .1rem; }
+.week-text li { padding: .5rem 0 .5rem 1.9rem; background: url(assets/img/blossom.webp) 0 .72rem / 1.25rem no-repeat; line-height: 1.35; }
+
+.inside .wrap { display: grid; grid-template-columns: 4fr 8fr; gap: 2rem clamp(2rem, 6vw, 6rem); }
+.inside-side img { width: min(100%, 22rem); margin-top: 1.5rem; }
+.inside dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 2rem; padding: 1.2rem 0; border-bottom: 1.5px solid var(--line); }
+.inside dl > div:first-child { padding-top: .3rem; }
+.inside dt { font-size: var(--step-1); font-weight: 600; line-height: 1.22; }
+
+.taste .wrap { display: grid; grid-template-columns: 8fr 5fr; gap: 2rem clamp(2rem, 4vw, 4rem); align-items: center; }
+.taste-photo img { width: 100%; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
+.taste-text { display: grid; gap: 1.1rem; }
+
+.teacher .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 1.2rem clamp(2rem, 6vw, 6rem); align-items: start; }
+.teacher figure { grid-column: 1 / -1; margin-bottom: 1.6rem; }
+.mat { position: relative; aspect-ratio: 16 / 9; -webkit-mask: url(assets/img/sheet.webp) center / 100% 100%; mask: url(assets/img/sheet.webp) center / 100% 100%; }
+.mat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mat-free { opacity: calc((var(--painted, 0) - .62) * 5); }
+.teacher figcaption { margin-top: 1rem; }
+.teacher-text { display: grid; gap: 1.1rem; }
+.teacher blockquote { font-size: var(--step-2); font-weight: 560; line-height: 1.18; text-wrap: balance; }
+
+.joining .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 7vw, 7rem); align-items: start; }
+.price, .list-form { display: grid; gap: 1.1rem; }
+.joining h2 { font-size: var(--step-2); }
+.price-sign { width: fit-content; padding: 1.15rem 6.5rem 1.35rem 3.2rem; margin-left: -.5rem; font-size: var(--step-1); font-weight: 640; line-height: 1.15; background: url(assets/img/sign.webp) center / 100% 100% no-repeat; transform: rotate(-1.2deg); }
+.field { display: grid; gap: .4rem; font-weight: 600; }
+.field input { width: 100%; min-height: 3.5rem; padding: .6rem 1rem; font-weight: 460; background: #fff; border: 1.5px solid var(--ink); border-radius: .8rem 1rem .75rem .95rem; }
+.field input[aria-invalid=true] { border-color: var(--thread); box-shadow: 0 0 0 1px var(--thread); }
+.list-error { color: #a3172a; font-weight: 600; }
+.list-error:empty { display: none; }
+.list-form .check { align-items: flex-start; font-weight: 460; line-height: 1.4; }
+.list-done { font-size: var(--step-1); line-height: 1.4; font-weight: 520; }
+
+@media (max-width: 60rem) {
+  .course-hero { height: 165svh; }
+  .course-stage { flex-direction: column; align-items: stretch; padding-top: 6rem; }
+  .sketch-full.wide { display: none; }
+  .sketch-full.tall { display: block; position: relative; flex: 1; min-height: 15rem; margin-top: .75rem; }
+  .sketch-full.tall img { object-position: 50% 0; }
+  .course-title { flex: none; width: auto; margin-inline: var(--gutter); gap: .9rem; }
+  .why .wrap, .week, .week:nth-child(even), .inside .wrap, .taste .wrap, .teacher .wrap, .joining .wrap { grid-template-columns: minmax(0, 1fr); }
+  .inside-side img { width: 62%; margin: .5rem auto 0; }
+  .mat { aspect-ratio: 4 / 3; }
+  .mat img { object-position: 46% 50%; }
+  .week:nth-child(even) .sketch { order: 0; }
+  .inside dl > div { grid-template-columns: 1fr; }
+  .answer { margin-left: 1.5rem; }
+  .price-sign { padding: 1rem 4.2rem 1.15rem 1.8rem; }
+}

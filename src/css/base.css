@@ -1,0 +1,80 @@
+@font-face { font-family: Ysabeau; src: url(assets/fonts/ysabeau.woff2) format('woff2'); font-weight: 100 1000; font-display: swap; }
+
+:root {
+  --paper: #fdf9f5;
+  --paper-shade: #f3ece8;
+  --ink: #2e2440;
+  --ink-soft: #5d5270;
+  --berry: #8e1f42;
+  --berry-deep: #6f1533;
+  --emerald: #12694f;
+  --blossom: #f4b8b4;
+  --apricot: #ffcfa3;
+  --sky: #8dbde3;
+  --cork: #b9794a;
+  --thread: #c4202f;
+  --night: #232a52;
+  --line: rgb(46 36 64 / .16);
+
+  --step--1: clamp(1rem, .97rem + .14vw, 1.0625rem);
+  --step-0: clamp(1.125rem, 1.07rem + .27vw, 1.3125rem);
+  --step-1: clamp(1.375rem, 1.28rem + .47vw, 1.6875rem);
+  --step-2: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem);
+  --step-3: clamp(2.25rem, 1.72rem + 2.5vw, 3.9rem);
+  --step-4: clamp(2.5rem, 1.7rem + 3.7vw, 5rem);
+
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --section: clamp(5rem, 11vw, 10rem);
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: var(--cork) var(--paper); caret-color: var(--berry); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 460 var(--step-0)/1.55 Ysabeau, 'Gill Sans', 'Segoe UI', sans-serif; font-feature-settings: 'lnum'; font-synthesis: none; overflow-wrap: break-word; }
+::selection { background: var(--apricot); color: var(--ink); }
+
+h1, h2, h3, p, ul, ol, figure, blockquote, dl, dd, fieldset { margin: 0; padding: 0; border: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 640; line-height: 1.08; letter-spacing: -.012em; text-wrap: balance; }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-1); line-height: 1.2; letter-spacing: 0; }
+p { text-wrap: pretty; max-width: 62ch; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--emerald); outline-offset: 4px; border-radius: 4px; }
+[hidden] { display: none !important; }
+
+.wrap { width: min(100% - 2 * var(--gutter), 78rem); margin-inline: auto; }
+.section { padding-block: var(--section); position: relative; }
+.lead { font-size: var(--step-1); line-height: 1.42; color: var(--ink); font-weight: 440; }
+.soft { color: var(--ink-soft); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:not(:focus) { clip-path: inset(50%); }
+.skip { position: fixed; z-index: 50; top: .5rem; left: .5rem; padding: .7rem 1.2rem; background: var(--ink); color: var(--paper); transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+/* Boutons : un coup de pinceau, découpé en trois pour garder les bouts intacts. */
+.button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .5rem 2.5rem .6rem 1.7rem; font-size: var(--step-0); font-weight: 620; line-height: 1.2; text-align: center; text-decoration: none; color: var(--paper); transition: transform .18s var(--ease); }
+.button::before { content: ''; position: absolute; inset: -.15rem -.4rem; z-index: -1; background: var(--berry); border-radius: .5rem; transition: background-color .25s var(--ease); }
+@supports (-webkit-mask-box-image: none) or (mask-border: none) {
+  .button::before { border-radius: 0; -webkit-mask-box-image: url(assets/img/brush.webp) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: url(assets/img/brush.webp) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
+}
+.button:hover::before { background: var(--berry-deep); }
+.button:active { transform: scale(.975); }
+.button-quiet { color: var(--ink); }
+.button-quiet::before { background: color-mix(in srgb, var(--apricot) 62%, var(--paper)); }
+.button-quiet:hover::before { background: var(--apricot); }
+.text-link { font-weight: 620; color: var(--berry); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: .08em; text-underline-offset: .2em; }
+[tabindex='-1']:focus { outline: none; }
+.text-link small { display: inline-block; margin-left: .5rem; font-size: var(--step--1); font-weight: 460; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 30rem) { .button { padding: .4rem 1.9rem .5rem 1.2rem; min-height: 3.1rem; } }

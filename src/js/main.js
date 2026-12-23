@@ -1,0 +1,33 @@
+import { startArrivals, startHeader, startPainting } from './page.js';
+import { startPlayer } from './player.js';
+import { startFinder } from './finder.js';
+import { startTrails } from './trails.js';
+import { startVoice } from './voice.js';
+import { startList } from './list.js';
+import { startTie } from './tie.js';
+import { startWalk } from './walk.js';
+
+const html = document.documentElement, { lang } = html, { base } = document.body.dataset;
+const { [lang]: t } = await import(`./content/${lang}.js`);
+const data = document.getElementById('catalog'), catalog = data ? JSON.parse(data.textContent) : [];
+
+startHeader();
+startPlayer(id => catalog.find(v => v.id === id)?.[lang]);
+startFinder(catalog, t.finder, lang, base);
+startTrails(catalog, t.trails, t.finder, lang, base);
+startVoice(base);
+startList(t.course);
+startPainting();
+startArrivals();
+
+const root = document.querySelector('[data-walk]');
+if (root) {
+  const tie = startTie(root, t);
+  if (html.classList.contains('is-live')) {
+    startWalk(root, base).then(walk => {
+      tie.attach(walk);
+      document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); walk.goTo(a.dataset.go); }));
+      window.__walk = walk;                       // pour les essais automatiques
+    }).catch(e => { console.warn('Разходката не тръгна, показваме картините.', e); html.classList.remove('is-live'); });
+  }
+}
