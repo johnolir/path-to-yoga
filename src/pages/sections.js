@@ -1,7 +1,7 @@
 // Les parties de la page d'accueil qui suivent la marche.
 import { esc, photo, play } from './layout.js';
 import { choose, describe, results, three } from '../js/choose.js';
-import { peaks } from '../js/ridge.js';
+import { peaks } from './ridge.js';
 
 const quote = (text, cls = '') => `<blockquote${cls ? ` class="${cls}"` : ''}><p>„${text}“</p></blockquote>`;
 

@@ -1,7 +1,7 @@
 // Assemble les pages (src/) dans docs/, le dossier que GitHub Pages publie. Aucune dépendance.
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url)), src = join(root, 'src'), out = join(root, 'docs');
@@ -26,12 +26,15 @@ const version = hash.digest('hex').slice(0, 8);
 cpSync(join(src, 'js'), join(out, 'js', version), { recursive: true });
 for (const f of scripts('content')) cpSync(join(src, f), join(out, 'js', version, f));
 
+// demandés d'un coup, sans attendre qu'un script découvre le suivant
+const modules = lang => [...scripts('js').map(f => relative('js', f)), `content/${lang}.js`];
+
 const PAGES = [
   ['index.html', homePage, bg, '', 'en/'], ['en/index.html', homePage, en, '../', '../'],
   ['kurs/index.html', coursePage, bg, '../', '../en/course/'], ['en/course/index.html', coursePage, en, '../../', '../../kurs/'],
 ];
 for (const [file, render, t, base, other] of PAGES) {
   mkdirSync(dirname(join(out, file)), { recursive: true });
-  writeFileSync(join(out, file), render(t, { base, other, version, catalog, home: file.startsWith('en') ? base + 'en/' : base || './' }));
+  writeFileSync(join(out, file), render(t, { base, other, version, catalog, modules: modules(t.lang), home: file.startsWith('en') ? base + 'en/' : base || './' }));
 }
 console.log(`docs/ : ${PAGES.length} pages, version ${version}`);

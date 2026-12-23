@@ -124,6 +124,10 @@ a:hover { text-decoration-color: currentColor; }
 .is-live .walk-stage { position: sticky; top: 0; height: 100svh; overflow: clip; contain: layout paint; }
 .is-live .walk-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-live .stop-picture { display: none; }
+/* tant que rien n'est peint : le premier texte se lit, les autres attendent */
+.is-live .walk:not(.is-painted) .walk-canvas { visibility: hidden; }
+.is-live .stop-text, .is-live .saying { --wipe: linear-gradient(#0000, #0000); }
+.is-live .stop-start .stop-text { --wipe: none; }
 .is-live .stop { position: absolute; inset: 0; width: auto; margin: 0; padding: 5.5rem var(--gutter) 2.5rem; display: flex; align-items: center; pointer-events: none; }
 .is-live .stop[data-side=right] { justify-content: flex-end; padding-right: max(var(--gutter), 7rem); }
 .is-live .stop-text { width: min(31rem, 39vw); -webkit-mask-image: var(--wipe); mask-image: var(--wipe); margin: -1rem; padding: 1rem; }

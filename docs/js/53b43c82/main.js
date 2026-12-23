@@ -8,7 +8,7 @@ import { startTie } from './tie.js';
 import { startWalk } from './walk.js';
 
 const html = document.documentElement, { lang } = html, { base } = document.body.dataset;
-const { [lang]: t } = await import(`./content/${lang}.js`);
+const { [lang]: t } = await import(`./content/${lang}.js`).catch(e => { html.classList.remove('is-live'); throw e; });
 const data = document.getElementById('catalog'), catalog = data ? JSON.parse(data.textContent) : [];
 
 startHeader();

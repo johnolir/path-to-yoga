@@ -49,7 +49,7 @@ const player = t => `
 </dialog>`;
 
 export function layout(t, ctx, { page, title, description, body, head = '', scripts }) {
-  const { base, version, other } = ctx;
+  const { base, version, other, modules } = ctx;
   return `<!doctype html>
 <html lang="${t.lang}">
 <head>
@@ -66,9 +66,11 @@ export function layout(t, ctx, { page, title, description, body, head = '', scri
 <link rel="alternate" hreflang="${t.other.code}" href="${other}">
 <link rel="icon" href="${base}assets/img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="${base}assets/img/icon.png">
-<link rel="preload" href="${base}assets/fonts/ysabeau.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${base}site.css?v=${version}">
 ${head}
+<link rel="preload" href="${base}assets/fonts/ysabeau.woff2" as="font" type="font/woff2" crossorigin>
+${['logo.svg', 'brush.webp'].map(f => `<link rel="preload" href="${base}assets/img/${f}" as="image">`).join('\n')}
+<link rel="stylesheet" href="${base}site.css?v=${version}">
+${modules.map(m => `<link rel="modulepreload" href="${base}js/${version}/${m}">`).join('\n')}
 </head>
 <body data-base="${base}" class="page-${page}">
 ${header(t, ctx, page)}
@@ -77,7 +79,7 @@ ${body}
 </main>
 ${footer(t)}
 ${player(t)}
-${scripts.map(s => `<script type="module" src="${base}js/${version}/${s}"></script>`).join('\n')}
+${scripts.map(s => `<script type="module" src="${base}js/${version}/${s}" onerror="document.documentElement.classList.remove('is-live')"></script>`).join('\n')}
 </body>
 </html>
 `;

@@ -21,7 +21,7 @@ const picture = src => new Promise((done, fail) => {
 
 export async function startWalk(root, base) {
   const stage = root.querySelector('.walk-stage'), canvas = root.querySelector('canvas');
-  const small = Math.min(innerWidth, innerHeight) < 560, size = small ? '-s' : '', at = name => `${base}assets/scene/${name}`;
+  const size = document.documentElement.dataset.art, small = size === '-s', at = name => `${base}assets/scene/${name}`; // taille choisie dans pages/home.js
   const [atlas, walk, mat] = await Promise.all([picture(at(`plants${size}.webp`)), picture(at(`walk${size}.webp`)), picture(at('mat.webp'))]);
   const scene = createScene(canvas, { atlas, walk, mat, quality: small ? .62 : 1 });
   if (!scene) throw new Error('WebGL2 indisponible');
@@ -31,7 +31,7 @@ export async function startWalk(root, base) {
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, swing: 0, swingSpeed: 0, slow: 0, frames: 0, charm: 0, charmTo: 0, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   function measure() {
     view.w = stage.clientWidth; view.h = stage.clientHeight; view.tall = view.w <= 960 && view.h > view.w;
@@ -89,9 +89,12 @@ export async function startWalk(root, base) {
     return { inhale, level: inhale ? smooth(0, BREATH_IN, t) : 1 - smooth(BREATH_IN, BREATH_IN + BREATH_OUT, t) };
   }
 
-  function frame(ms) {
+  function tick(ms) {
     if (!now.running) return;
-    requestAnimationFrame(frame);
+    now.next = requestAnimationFrame(tick);
+    frame(ms);
+  }
+  function frame(ms) {
     const time = ms / 1000, dt = Math.min(time - now.last || .016, .1), first = !now.start;
     now.last = time;
     if (first) now.start = time;
@@ -150,7 +153,7 @@ export async function startWalk(root, base) {
 
   const run = () => {
     const go = now.visible && !document.hidden;
-    if (go && !now.running) { now.running = true; now.last = 0; requestAnimationFrame(frame); }
+    if (go && !now.running) { cancelAnimationFrame(now.next); now.last = 0; now.next = requestAnimationFrame(tick); }
     now.running = go;
   };
   new IntersectionObserver(([e]) => { now.visible = e.isIntersecting; run(); }).observe(stage);
@@ -170,5 +173,8 @@ export async function startWalk(root, base) {
     scrollTo({ top: top + Math.min(Math.max(s.from, 0) + .12, LENGTH) * view.h, behavior });
   }
   measure();
+  frame(performance.now());                 // une première image tout de suite, même dans un onglet en arrière-plan
+  now.start = 0;                            // la peinture d'arrivée attend que la page soit regardée
+  root.classList.add('is-painted');
   return { goTo, thread, hookOnScreen: () => { const q = scene.project([scene.hook[0], scene.hook[1], scene.hook[2] + .5]); return q && [q[0] * view.w, q[1] * view.h]; }, tie: () => { now.charmTo = 1; thread.classList.add('is-free'); }, untie: () => { now.charmTo = 0; thread.classList.remove('is-free'); }, remeasure: measure };
 }
