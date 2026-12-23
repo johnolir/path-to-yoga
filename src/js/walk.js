@@ -106,8 +106,9 @@ export async function startWalk(root, base) {
     frame(ms);
   }
   function frame(ms) {
-    const time = ms / 1000, dt = Math.min(time - now.last || .016, .1), first = !now.start;
+    const time = ms / 1000, dt = clamp(time - now.last || .016, 0, .1), first = !now.start;
     now.last = time;
+    adapt(dt);                                // avant de peindre : changer de taille vide la toile
     now.air += now.still ? 0 : dt;            // l'horloge de tout ce qui bouge seul : vent, oiseaux, souffle du soleil
     if (first) now.start = time;
     const wanted = clamp(-root.getBoundingClientRect().top / view.h, 0, LENGTH), before = now.p;
@@ -133,7 +134,6 @@ export async function startWalk(root, base) {
     });
     paintTexts(st, main, breath);
     swingThread(st, now.p - before, dt);
-    adapt(dt);
   }
 
   function paintTexts(st, main, breath) {
@@ -173,7 +173,7 @@ export async function startWalk(root, base) {
   };
   new IntersectionObserver(([e]) => { now.visible = e.isIntersecting; run(); }).observe(stage);
   document.addEventListener('visibilitychange', run);
-  const resized = new ResizeObserver(measure);
+  const resized = new ResizeObserver(() => { measure(); if (now.running) frame(performance.now()); });
   [stage, ...texts.map(el => el.firstElementChild)].forEach(el => resized.observe(el)); // un texte qui grandit (la voix) repousse aussi la peinture
   document.fonts.ready.then(() => { lettered = true; measure(); });
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { now.aim = [e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2]; }, { passive: true });
