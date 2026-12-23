@@ -2,7 +2,7 @@
 // Chaque arrêt dit où est la caméra, de quel côté le papier s'ouvre pour le texte, et ce que Никол y fait.
 // near : grossissement sur téléphone, où la scène n'occupe que le bas de l'écran (1.55 si rien n'est dit).
 import { LAST_MAT_S, NEST, pathX } from './relief.js';
-import { clamp, monotone, smooth } from './math.js';
+import { clamp, mix, monotone, smooth } from './math.js';
 
 export const STOPS = [
   { id: 'start', from: -2, to: .3, camera: [-7.5, -7], side: 'left', near: 1.4 },
@@ -28,15 +28,17 @@ const walkerAt = monotone([
 // ouverture d'un arrêt : 0 fermé, 1 le texte est là
 export const openness = (stop, p) => smooth(stop.from - FADE, stop.from, p) * (1 - smooth(stop.to, stop.to + FADE, p));
 
-export function stateAt(p) {
+// follow : à quel point la caméra suit la marcheuse des yeux entre deux arrêts (0 à 1), utile sur un écran étroit
+export function stateAt(p, follow = 0) {
   p = clamp(p, 0, LENGTH);
   const s = cameraAt(p), open = STOPS.map(st => openness(st, p));
   let active = 0;
   open.forEach((o, i) => { if (o > open[active]) active = i; });
   const stop = STOPS[active], posing = stop.at ? smooth(stop.from - .3, stop.from + .02, p) * (1 - smooth(stop.to - .02, stop.to + .22, p)) : 0;
-  const walker = walkerAt(p), subject = stop.id === 'stork' ? { x: pathX(NEST.s) + NEST.dx + 1.2, s: NEST.s } : { x: pathX(stop.at ?? walker), s: stop.at ?? walker };
+  const walker = walkerAt(p), o = open[active], subject = stop.id === 'stork' ? { x: pathX(NEST.s) + NEST.dx + 1.2, s: NEST.s } : { x: pathX(stop.at ?? walker), s: stop.at ?? walker };
+  const aim = { x: mix(pathX(walker), subject.x, o), s: mix(walker, subject.s, o), weight: mix(follow * smooth(.3, .8, p), active ? .85 : 0, o) };
   return {
-    p, s, open, active, walker, aim: { ...subject, weight: active ? .85 * open[active] : 0 }, posing: stop.id === 'tree' ? smooth(stop.from - .3, stop.from + .02, p) : posing,
+    p, s, open, active, walker, aim, posing: stop.id === 'tree' ? smooth(stop.from - .3, stop.from + .02, p) : posing,
     coat: smooth(WINTER_COAT[0], WINTER_COAT[0] + 3, walker) * (1 - smooth(WINTER_COAT[1], WINTER_COAT[1] + 3, walker)),
     fall: [smooth(20, 27, s) * (1 - smooth(40, 46, s)), smooth(41, 47, s) * (1 - smooth(60, 67, s)), .12 + smooth(70, 100, s) * .9],
   };

@@ -10,6 +10,7 @@ const walkCell = c => [(c % 8) / 8, Math.floor(c / 8) / 4, (c % 8) / 8 + .125, M
 const poseCell = c => [(c % 4) / 4, Math.floor(c / 4) / 2, (c % 4) / 4 + .25, Math.floor(c / 4) / 2 + .5];
 const extraCell = c => [(c % 4) / 4, Math.floor(c / 4) / 4, (c % 4) / 4 + .25, Math.floor(c / 4) / 4 + .25];
 const FEET = { wide: .9, tall: .95 };       // où se posent les pieds aux arrêts, en hauteur d'écran
+const FOLLOW = .85;                         // sur téléphone, la caméra garde la marcheuse dans le cadre
 const POSE_METRES = 512 / 235;              // une case de posture fait 512 px, à 235 px par mètre
 
 const picture = src => new Promise((done, fail) => {
@@ -38,6 +39,7 @@ export async function startWalk(root, base) {
     const s = Math.min(devicePixelRatio || 1, 1.5) * view.scale;
     scene.resize(view.w * s, view.h * s);
     view.unit = s;
+    view.safe = texts[0].offsetHeight / view.h;      // la part de l'écran que la barre d'adresse ne cache jamais
     // où s'arrête chaque bloc de texte, pour savoir jusqu'où dégager le papier
     view.boxes = texts.map(el => { const b = el.querySelector('.stop-text'); return { l: b.offsetLeft, r: b.offsetLeft + b.offsetWidth, b: b.offsetTop + b.offsetHeight }; });
   }
@@ -56,7 +58,8 @@ export async function startWalk(root, base) {
   }
 
   function people(st, time) {
-    const walkerSize = { w: .975, h: 1.95, foot: .02, tex: 'walk', s: st.walker }, list = [], away = 1 - st.posing;
+    // elle se dissout dans l'eau, puis la posture se peint : jamais deux corps à la fois
+    const walkerSize = { w: .975, h: 1.95, foot: .02, tex: 'walk', s: st.walker }, list = [], away = 1 - smooth(0, .8, st.posing), pose = smooth(.2, 1, st.posing);
     if (away > .01) {
       const f = ((Math.floor(now.phase * 12) % 12) + 12) % 12, waving = st.p < .42 && time % 6 < 3.2;
       const linen = waving ? WALK.wave[Math.floor(time * 2.6) % 2] : WALK.linen + f;
@@ -64,9 +67,9 @@ export async function startWalk(root, base) {
       if (st.coat > 0) list.push({ ...walkerSize, uv: walkCell(WALK.coat + f), alpha: st.coat, wash: away });
     }
     const stop = STOPS[st.active];
-    if (st.posing > .01 && stop.pose != null) {
+    if (pose > .01 && stop.pose != null) {
       const gone = stop.id === 'tree' ? Math.max(now.charm, smooth(LENGTH - .34, LENGTH - .04, st.p)) : 0; // le mot est noué, ou la marche finie : elle laisse sa place
-      list.push({ tex: 'pose', uv: poseCell(stop.pose), s: stop.at, w: POSE_METRES, h: POSE_METRES, foot: .035, wash: st.posing * (1 - gone) });
+      list.push({ tex: 'pose', uv: poseCell(stop.pose), s: stop.at, w: POSE_METRES, h: POSE_METRES, foot: .035, wash: pose * (1 - gone) });
     }
     return [...list, ...companions(st, time)];
   }
@@ -102,7 +105,7 @@ export async function startWalk(root, base) {
     now.p = first ? wanted : mix(now.p, wanted, 1 - Math.exp(-dt * 7));
     if (Math.abs(now.p - wanted) < .0004) now.p = wanted;
 
-    const st = stateAt(now.p), walked = st.walker - (now.walker ?? st.walker), steps = clamp(walked / CYCLE, -MAX_CYCLES * dt, MAX_CYCLES * dt);
+    const st = stateAt(now.p, view.tall ? FOLLOW : 0), walked = st.walker - (now.walker ?? st.walker), steps = clamp(walked / CYCLE, -MAX_CYCLES * dt, MAX_CYCLES * dt);
     now.walker = st.walker;
     now.phase += steps;
     if (Math.abs(walked) < .002) now.phase = mix(now.phase, Math.round(now.phase * 2) / 2, 1 - Math.exp(-dt * 6)); // elle pose les pieds
@@ -112,7 +115,7 @@ export async function startWalk(root, base) {
     now.charm = mix(now.charm, now.charmTo, 1 - Math.exp(-dt * 5));
     const age = time - now.start;
     scene.draw({
-      s: st.s, time, unit: view.unit, aim: st.aim, foot: STOPS[st.active].at && { y: view.tall ? FEET.tall : FEET.wide, weight: st.open[st.active] }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, time),
+      s: st.s, time, unit: view.unit, aim: st.aim, foot: STOPS[st.active].at && { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: st.open[st.active] }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, time),
       reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(time * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * .6,
       pointer: now.pointer, charm: now.charm > .01 ? now.charm : 0, bloom: now.charm * .06,
     });
