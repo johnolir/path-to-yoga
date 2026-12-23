@@ -62,7 +62,7 @@ function trail(t, { base, catalog }, x) {
     </header>
     <div class="trail-day" data-day-panel>
       <img src="${base}assets/thumbs/${first.id}.webp" alt="" width="480" height="270" loading="lazy" data-day-image>
-      <p><strong data-day-name>${T.day(1)}</strong> <span data-day-title>${first[t.lang]}</span> <span class="soft" data-day-meta>${t.finder.min(first.min)}</span></p>
+      <p role="status"><strong data-day-name>${T.day(1)}</strong> <span data-day-title>${first[t.lang]}</span> <span class="soft" data-day-meta>${t.finder.min(first.min)}</span></p>
       <a class="button${x.mark === 'green' ? '' : ' button-quiet'}" href="https://www.youtube.com/watch?v=${first.id}" data-play="${first.id}" data-day-play data-label="${esc(T.play)}">${T.start}</a>
     </div>
     <p class="trail-hint" aria-hidden="true">${T.swipe}</p>

@@ -82,9 +82,12 @@ h2 + .draft { margin-top: .6rem; }
   .course-title { flex: none; width: auto; margin-inline: var(--gutter); gap: .9rem; }
 }
 /* écran bas (téléphone à l'horizontale, zoom) : rien n'est collé, donc rien n'est coupé */
-@media (max-height: 34rem) {
+@media (max-height: 34rem), (prefers-reduced-motion: reduce) {
   .course-hero { height: auto; }
-  .course-stage { position: relative; height: auto; min-height: 100lvh; padding-top: 3.9rem; }
+  .course-stage { position: relative; height: auto; min-height: 100lvh; }
+}
+@media (max-height: 34rem) {
+  .course-stage { padding-top: 3.9rem; }
   .sketch-full.tall { flex: none; height: 16rem; }
   .course-title { gap: .7rem; }
   .course-title h1 { font-size: 2.4rem; }

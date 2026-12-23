@@ -101,7 +101,7 @@
   .is-live .stop-start .lead { font-size: 1rem; line-height: 1.3; }
   .is-live .stop-text .actions { margin-top: .4rem; }
   .is-live .stop-text .button { min-height: 2.5rem; }
-  .is-live .stop-tree .stop-text { width: 59vw; }
+  .is-live .stop-tree .stop-text, .is-live .stop-breath .stop-text { width: 59vw; }
   .is-live .stop-start .stop-text { width: 52vw; }
   .words { gap: .3rem .4rem; }
   .words legend { margin-bottom: .2rem; }
@@ -141,6 +141,7 @@
   .is-live .stop-text .actions { margin-top: .6rem; gap: .4rem 1rem; }
   .is-live .stop-text .button { min-height: 2.75rem; }
   .is-live .breath-guide { font-size: 1.5rem; }
+  .is-live .stop-text:has(.voice-text.is-on) :is(.if-live, .breath-guide) { display: none; } /* pendant l'écoute, ses mots prennent la place du texte */
   .words legend { margin-bottom: .4rem; }
   .words { gap: .4rem .3rem; }
   .words span { padding: .5rem .55rem .6rem; font-size: 1.0625rem; }

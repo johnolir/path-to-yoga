@@ -52,8 +52,8 @@ export async function startWalk(root, base) {
   function clearing(i, amount) {
     const { w, h, tall, boxes } = view, box = boxes[i], right = STOPS[i].side === 'right', e = amount;
     if (tall) {
-      const end = Math.min(box.b / h + .06, .82), c = mix(-.2, end, e);
-      return { cut: [0, -1, c - 1], shift: [0, -end * .92 * e], zoom: mix(1, (1 - end) * (STOPS[i].near ?? 1.55), e), wipe: `linear-gradient(to bottom, #000 ${(c * h - 70).toFixed(0)}px, #0000 ${(c * h - 10).toFixed(0)}px)`, box };
+      const end = Math.min(box.b / h + .06, .82), c = mix(-.2, end, e), t = mix(-.2 * h, Math.max(end * h, box.b + 58), e); // le texte ouvert n'est jamais estompé
+      return { cut: [0, -1, c - 1], shift: [0, -end * .92 * e], zoom: mix(1, (1 - end) * (STOPS[i].near ?? 1.55), e), wipe: `linear-gradient(to bottom, #000 ${(t - 70).toFixed(0)}px, #0000 ${(t - 10).toFixed(0)}px)` };
     }
     const gap = Math.max(.045, 72 / w), end = right ? 1 - box.l / w + gap : box.r / w + gap, c = mix(-.2, end, e), x = mix(-.42, end, e) * w; // le texte part avant la peinture
     return right
@@ -141,7 +141,7 @@ export async function startWalk(root, base) {
     for (const { el, from, to } of sayings) {
       const a = smooth(from, from + .2, st.p), z = smooth(to - .2, to, st.p);
       el.style.setProperty('--wipe', `linear-gradient(98deg, #0000 ${(z * 130 - 22).toFixed(1)}%, #000 ${(z * 130).toFixed(1)}% ${(a * 130 - 22).toFixed(1)}%, #0000 ${(a * 130).toFixed(1)}%)`);
-      el.style.visibility = a > 0 && z < 1 ? 'visible' : 'hidden';
+      el.style.opacity = a > 0 && z < 1 ? 1 : 0;   // et non visibility : un lecteur d'écran les lit à leur place
     }
     guide?.classList.toggle('is-in', breath.inhale);
   }
@@ -171,10 +171,13 @@ export async function startWalk(root, base) {
   document.addEventListener('visibilitychange', run);
   const resized = new ResizeObserver(measure);
   [stage, ...texts.map(el => el.firstElementChild)].forEach(el => resized.observe(el)); // un texte qui grandit (la voix) repousse aussi la peinture
-  document.fonts.ready.then(measure);
+  // gros caractères : si un texte dépasse de l'écran, on passe aux pages illustrées
+  const tooBig = () => texts.some(el => { const b = el.firstElementChild; return b.offsetTop < -16 || b.offsetTop + b.offsetHeight - 16 > el.offsetHeight; });
+  document.fonts.ready.then(() => tooBig() ? giveUp() : measure());
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { now.aim = [e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2]; }, { passive: true });
   // au clavier, atteindre un lien d'une étape fait marcher jusqu'à elle
   root.addEventListener('focusin', e => {
+    if (e.target.tabIndex < 0) return;
     const i = texts.findIndex(el => el.contains(e.target));
     if (i >= 0 && openness(STOPS[i], now.p) < .9) goTo(STOPS[i].id, 'auto');
   });

@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url)), src = join(root, 'src'), out = join(root, 'docs');
 const load = path => import(pathToFileURL(join(src, path)));
-const CSS = ['base', 'header', 'walk', 'finder', 'trails', 'nicole', 'course', 'community', 'footer', 'player'];
+const CSS = ['base', 'header', 'walk', 'finder', 'trails', 'nicole', 'course', 'community', 'footer', 'player', 'contrast'];
 
 const [{ bg }, { en }, { homePage }, { coursePage }] = await Promise.all(
   ['content/bg.js', 'content/en.js', 'pages/home.js', 'pages/course.js'].map(load));

@@ -2,15 +2,16 @@
 const KEY = 'path-to-yoga-word', today = () => new Date().toLocaleDateString('sv');
 
 const read = () => {
-  try { const v = JSON.parse(localStorage.getItem(KEY)); return v?.day === today() && typeof v.word === 'string' ? v.word.slice(0, 40) : null; } catch { return null; }
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return v?.day === today() && Number.isInteger(v.word) ? v.word : null; } catch { return null; }
 };
-const write = word => { try { word ? localStorage.setItem(KEY, JSON.stringify({ word, day: today() })) : localStorage.removeItem(KEY); } catch { /* navigation privée : le mot vit le temps de la page */ } };
+const write = word => { try { word != null ? localStorage.setItem(KEY, JSON.stringify({ word, day: today() })) : localStorage.removeItem(KEY); } catch { /* navigation privée : le mot vit le temps de la page */ } };
 
 export function startTie(root, t) {
   const form = root.querySelector('[data-tie]'), done = root.querySelector('[data-tied]'), text = root.querySelector('[data-tied-text]'), foot = document.querySelector('[data-word]');
   let walk = null, flying = false;
 
-  function show(word) {
+  function show(rank) {
+    const word = t.walk.tree.words[rank];         // le rang, pas le mot : la page anglaise le montre en anglais
     form.hidden = !!word; done.hidden = !word;
     if (word) text.textContent = t.walk.tree.tied(word);
     if (foot) { foot.hidden = !word; foot.textContent = word ? t.footer.word(word) : ''; }
@@ -39,7 +40,7 @@ export function startTie(root, t) {
     e.preventDefault();
     if (flying) return;
     flying = true;
-    const word = new FormData(form).get('word');
+    const word = +new FormData(form).get('word');
     write(word);
     try { await fly(); } finally { flying = false; }
     show(word);
@@ -48,6 +49,6 @@ export function startTie(root, t) {
   root.querySelector('[data-untie]').addEventListener('click', () => { write(null); walk?.untie(); show(null); form.querySelector(':checked').focus({ preventScroll: true }); });
 
   const saved = read();
-  if (saved) show(saved);
-  return { attach(w) { walk = w; if (saved) walk.tie(); } };
+  show(saved);
+  return { attach(w) { walk = w; if (!done.hidden) walk.tie(); } };
 }

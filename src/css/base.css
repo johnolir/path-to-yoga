@@ -49,6 +49,7 @@ a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .08
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--emerald); outline-offset: 4px; border-radius: 4px; }
 [hidden] { display: none !important; }
+:is(a, button, input, summary) { scroll-margin-block: 6rem 1rem; } /* jamais caché sous l'en-tête quand on avance au clavier */
 
 .wrap { margin-inline: var(--edge); }
 .section { padding-block: var(--section); position: relative; }

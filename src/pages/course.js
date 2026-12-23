@@ -11,7 +11,7 @@ const hero = (c, base) => `<div class="course-hero" data-paint-track>
       <p class="actions"><a class="button" href="#list">${c.join}</a><a class="button button-quiet" href="#taste">${c.taste}</a></p>
       <p class="draft">${c.draft}</p>
     </div>
-    <div class="sketch-full tall" data-paint="1" data-paint-start=".34" aria-hidden="true">${twin(base, 'hero-tall', 900, 1100, false)}</div>
+    <div class="sketch-full tall" data-paint="1" data-paint-start=".34" role="img" aria-label="${esc(c.heroAlt)}">${twin(base, 'hero-tall', 900, 1100, false)}</div>
   </div>
 </div>`;
 

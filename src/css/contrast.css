@@ -1,0 +1,9 @@
+/* Contraste élevé de Windows : les fonds de couleur disparaissent, ce qui est choisi doit rester visible. Toujours en dernier. */
+@media (forced-colors: active) {
+  .button, .button:hover { --paint: ButtonText; color: ButtonFace; forced-color-adjust: none; }
+  .chips :checked + span, .words :checked + span { background: Highlight; border-color: Highlight; color: HighlightText; forced-color-adjust: none; }
+  .check input { appearance: auto; }
+  .check input::before { content: none; }
+  .faq summary::after, .ridge a[aria-current]::before { background: CanvasText; forced-color-adjust: none; }
+  .logo-ink { background-color: #fdf9f5; forced-color-adjust: none; }
+}

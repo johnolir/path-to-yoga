@@ -52,7 +52,7 @@ export const en = {
     },
     breath: {
       title: 'Stop for a moment', when: 'June 2026',
-      text: 'Seven mornings under one big tree. Look at the painted sun: breathe in as it grows, breathe out as it shrinks.',
+      text: 'Seven mornings under one big tree. Look at the painted sun: breathe in for four seconds as it grows, breathe out for six as it shrinks.',
       still: 'Seven mornings under one big tree. Close your eyes and breathe in slowly, then breathe out even more slowly.',
       inhale: 'Breathe in', exhale: 'Breathe out',
       listen: 'Listen to Nicole', stop: 'Stop the sound', voice: 'Stop for a moment, close your eyes, smile. Focusing on the breath may help too. It helps me, at least.', voiceFrom: 'From the January diary',

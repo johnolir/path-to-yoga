@@ -27,7 +27,7 @@ function walk(t, { base }) {
       <p class="voice-text" data-voice-text>${quoted(t, w.breath.voice)} <small>${w.breath.voiceFrom}</small></p>
       <p class="actions"><button class="button button-quiet" type="button" data-voice data-stop-label="${esc(w.breath.stop)}">${w.breath.listen}</button>${link(w.breath.video)}</p>`, base),
     stop('tree', `<h2>${w.tree.title}</h2><p class="when">${w.tree.when}</p><p>${w.tree.text}</p>
-      <form data-tie><fieldset class="words"><legend>${w.tree.legend}</legend>${w.tree.words.map((x, i) => `<label><input type="radio" name="word" value="${esc(x)}"${i ? '' : ' checked'}><span>${x}</span></label>`).join('')}</fieldset>
+      <form data-tie><fieldset class="words"><legend>${w.tree.legend}</legend>${w.tree.words.map((x, i) => `<label><input type="radio" name="word" value="${i}"${i ? '' : ' checked'}><span>${x}</span></label>`).join('')}</fieldset>
       <p class="actions"><button class="button" type="submit">${w.tree.tie}</button></p></form>
       <div data-tied hidden tabindex="-1"><p class="tied" data-tied-text></p><p class="actions"><a class="button" href="#practice">${w.tree.next}</a><button class="text-link" type="button" data-untie>${w.tree.again}</button></p></div>`, base),
   ];

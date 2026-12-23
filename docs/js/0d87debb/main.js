@@ -26,7 +26,11 @@ if (root) {
   if (html.classList.contains('is-live')) {
     startWalk(root, base).then(walk => {
       tie.attach(walk);
-      document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); walk.goTo(a.dataset.go); }));
+      document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault(); walk.goTo(a.dataset.go);
+        const title = document.querySelector(`#${a.dataset.go} h2`);   // au clavier, la suite se lit à partir de cette étape
+        title.tabIndex = -1; title.focus({ preventScroll: true });
+      }));
       window.__walk = walk;                       // pour les essais automatiques
     }).catch(e => { console.warn('Разходката не тръгна, показваме картините.', e); html.classList.remove('is-live'); });
   }
