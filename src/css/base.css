@@ -15,6 +15,7 @@
   --thread: #c4202f;
   --night: #232a52;
   --line: rgb(46 36 64 / .16);
+  --outline: rgb(46 36 64 / .55);  /* contour de ce qui se choisit : 3:1 au moins */
 
   --step--1: clamp(1rem, .97rem + .14vw, 1.0625rem);
   --step-0: clamp(1.125rem, 1.07rem + .27vw, 1.3125rem);

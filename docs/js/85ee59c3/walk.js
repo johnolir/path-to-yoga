@@ -35,10 +35,14 @@ export async function startWalk(root, base) {
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
   const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
+  // gros caractères, zoom : si un texte dépasse de l'écran, on passe aux pages illustrées
+  const tooBig = () => texts.some(el => { const b = el.firstElementChild; return b.offsetTop < -16 || b.offsetTop + b.offsetHeight - 16 > el.offsetHeight; });
+  let lettered = false;                     // avant l'arrivée de la police, les hauteurs sont fausses
+
   function measure() {
     if (now.over) return;
     view.w = stage.clientWidth; view.h = stage.clientHeight;
-    if (view.h < MIN_HEIGHT) return giveUp();
+    if (view.h < MIN_HEIGHT || lettered && tooBig()) return giveUp();
     view.tall = view.w <= 960 && view.h > view.w;
     const s = Math.max(small ? 1 : 1.4, Math.min(devicePixelRatio || 1, 1.5)) * view.scale;
     scene.resize(view.w * s, view.h * s);
@@ -171,9 +175,7 @@ export async function startWalk(root, base) {
   document.addEventListener('visibilitychange', run);
   const resized = new ResizeObserver(measure);
   [stage, ...texts.map(el => el.firstElementChild)].forEach(el => resized.observe(el)); // un texte qui grandit (la voix) repousse aussi la peinture
-  // gros caractères : si un texte dépasse de l'écran, on passe aux pages illustrées
-  const tooBig = () => texts.some(el => { const b = el.firstElementChild; return b.offsetTop < -16 || b.offsetTop + b.offsetHeight - 16 > el.offsetHeight; });
-  document.fonts.ready.then(() => tooBig() ? giveUp() : measure());
+  document.fonts.ready.then(() => { lettered = true; measure(); });
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { now.aim = [e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2]; }, { passive: true });
   // au clavier, atteindre un lien d'une étape fait marcher jusqu'à elle
   root.addEventListener('focusin', e => {
@@ -188,6 +190,7 @@ export async function startWalk(root, base) {
     const i = Math.max(0, STOPS.findLastIndex(s => s.from - .3 <= now.p));
     now.over = true; now.running = false;
     document.documentElement.classList.remove('is-live');
+    sayings.forEach(({ el }) => { el.style.opacity = ''; });
     texts[i].scrollIntoView({ behavior: 'instant' });
   }
   canvas.addEventListener('webglcontextlost', giveUp);

@@ -19,7 +19,7 @@
 .chips legend { margin-bottom: .55rem; font-weight: 620; }
 .chips label { position: relative; cursor: pointer; }
 .chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.chips span { display: block; padding: .6rem 1rem .7rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
+.chips span { display: block; padding: .6rem 1rem .7rem; line-height: 1.2; border: 1.5px solid var(--outline); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
 .chips label:hover span { border-color: var(--ink); }
 .chips :checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .chips :focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }

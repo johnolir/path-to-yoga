@@ -15,6 +15,7 @@
   --thread: #c4202f;
   --night: #232a52;
   --line: rgb(46 36 64 / .16);
+  --outline: rgb(46 36 64 / .55);  /* contour de ce qui se choisit : 3:1 au moins */
 
   --step--1: clamp(1rem, .97rem + .14vw, 1.0625rem);
   --step-0: clamp(1.125rem, 1.07rem + .27vw, 1.3125rem);
@@ -175,7 +176,7 @@ a:hover { text-decoration-color: currentColor; }
 .words legend { margin-bottom: .7rem; font-weight: 620; }
 .words label { position: relative; cursor: pointer; }
 .words input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.words span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.2rem 1.5rem 1.3rem 1.6rem; background: var(--paper); transition: background-color .2s, border-color .2s; }
+.words span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--outline); border-radius: 1.2rem 1.5rem 1.3rem 1.6rem; background: var(--paper); transition: background-color .2s, border-color .2s; }
 .words label:hover span { border-color: var(--ink); }
 .words input:checked + span { background: var(--thread); border-color: var(--thread); color: #fff; font-weight: 600; }
 .words input:focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }
@@ -238,6 +239,8 @@ a:hover { text-decoration-color: currentColor; }
   .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
   .thread img { width: 4rem; margin-left: -2rem; }
 }
+/* petit écran : pendant l'écoute, ses mots prennent la place du texte */
+@media (max-width: 60rem) and (orientation: portrait), (max-height: 46rem) { .is-live .stop-text:has(.voice-text.is-on) :is(.if-live, .breath-guide) { display: none; } }
 @media (max-width: 30rem) { .words { gap: .45rem .3rem; } .words span { padding-inline: .65rem; } }
 @media (min-width: 60.01rem) {
   .is-live .saying { top: 8svh; max-width: none; font-size: var(--step-2); }
@@ -255,7 +258,6 @@ a:hover { text-decoration-color: currentColor; }
   .is-live .stop-text .actions { margin-top: .6rem; gap: .4rem 1rem; }
   .is-live .stop-text .button { min-height: 2.75rem; }
   .is-live .breath-guide { font-size: 1.5rem; }
-  .is-live .stop-text:has(.voice-text.is-on) :is(.if-live, .breath-guide) { display: none; } /* pendant l'écoute, ses mots prennent la place du texte */
   .words legend { margin-bottom: .4rem; }
   .words { gap: .4rem .3rem; }
   .words span { padding: .5rem .55rem .6rem; font-size: 1.0625rem; }
@@ -282,7 +284,7 @@ a:hover { text-decoration-color: currentColor; }
 .chips legend { margin-bottom: .55rem; font-weight: 620; }
 .chips label { position: relative; cursor: pointer; }
 .chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.chips span { display: block; padding: .6rem 1rem .7rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
+.chips span { display: block; padding: .6rem 1rem .7rem; line-height: 1.2; border: 1.5px solid var(--outline); border-radius: 1.3rem 1.6rem 1.25rem 1.5rem; transition: background-color .2s, border-color .2s; }
 .chips label:hover span { border-color: var(--ink); }
 .chips :checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .chips :focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }

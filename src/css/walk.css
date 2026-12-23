@@ -63,7 +63,7 @@
 .words legend { margin-bottom: .7rem; font-weight: 620; }
 .words label { position: relative; cursor: pointer; }
 .words input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.words span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--line); border-radius: 1.2rem 1.5rem 1.3rem 1.6rem; background: var(--paper); transition: background-color .2s, border-color .2s; }
+.words span { display: block; padding: .5rem 1rem .6rem; line-height: 1.2; border: 1.5px solid var(--outline); border-radius: 1.2rem 1.5rem 1.3rem 1.6rem; background: var(--paper); transition: background-color .2s, border-color .2s; }
 .words label:hover span { border-color: var(--ink); }
 .words input:checked + span { background: var(--thread); border-color: var(--thread); color: #fff; font-weight: 600; }
 .words input:focus-visible + span { outline: 3px solid var(--emerald); outline-offset: 3px; }
@@ -126,6 +126,8 @@
   .thread i { width: 4px; margin-left: -2px; bottom: 3.9rem; }
   .thread img { width: 4rem; margin-left: -2rem; }
 }
+/* petit écran : pendant l'écoute, ses mots prennent la place du texte */
+@media (max-width: 60rem) and (orientation: portrait), (max-height: 46rem) { .is-live .stop-text:has(.voice-text.is-on) :is(.if-live, .breath-guide) { display: none; } }
 @media (max-width: 30rem) { .words { gap: .45rem .3rem; } .words span { padding-inline: .65rem; } }
 @media (min-width: 60.01rem) {
   .is-live .saying { top: 8svh; max-width: none; font-size: var(--step-2); }
@@ -143,7 +145,6 @@
   .is-live .stop-text .actions { margin-top: .6rem; gap: .4rem 1rem; }
   .is-live .stop-text .button { min-height: 2.75rem; }
   .is-live .breath-guide { font-size: 1.5rem; }
-  .is-live .stop-text:has(.voice-text.is-on) :is(.if-live, .breath-guide) { display: none; } /* pendant l'écoute, ses mots prennent la place du texte */
   .words legend { margin-bottom: .4rem; }
   .words { gap: .4rem .3rem; }
   .words span { padding: .5rem .55rem .6rem; font-size: 1.0625rem; }
