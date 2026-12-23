@@ -33,7 +33,7 @@ export async function startWalk(root, base) {
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   // gros caractères, zoom : si un texte dépasse de l'écran, on passe aux pages illustrées
   const tooBig = () => texts.some(el => { const b = el.firstElementChild; return b.offsetTop < -16 || b.offsetTop + b.offsetHeight - 16 > el.offsetHeight; });
@@ -187,11 +187,12 @@ export async function startWalk(root, base) {
   wind.addEventListener('click', () => { now.still = !now.still; word.textContent = now.still ? wind.dataset.start : stop; });
   // la carte graphique lâche ou l'écran devient minuscule : on passe aux pages illustrées, au même endroit
   function giveUp() {
-    const i = Math.max(0, STOPS.findLastIndex(s => s.from - .3 <= now.p));
+    // la page change de hauteur : on garde sous les yeux l'étape en cours, ou ce qui était lu plus bas
+    const stop = texts[Math.max(0, STOPS.findLastIndex(s => s.from - .3 <= now.p))], read = now.visible ? null : document.elementFromPoint(innerWidth / 2, innerHeight / 2), y = read?.getBoundingClientRect().top ?? 0;
     now.over = true; now.running = false;
     document.documentElement.classList.remove('is-live');
     sayings.forEach(({ el }) => { el.style.opacity = ''; });
-    texts[i].scrollIntoView({ behavior: 'instant' });
+    scrollBy({ top: (read ?? stop).getBoundingClientRect().top - y, behavior: 'instant' });
   }
   canvas.addEventListener('webglcontextlost', giveUp);
 
