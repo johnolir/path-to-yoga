@@ -71,6 +71,7 @@ h2 + .draft { margin-top: .6rem; }
 .list-error:empty { display: none; }
 .list-form .check { align-items: flex-start; font-weight: 460; line-height: 1.4; }
 .list-done { font-size: var(--step-1); line-height: 1.4; font-weight: 520; }
+.price-line strong { display: block; }
 
 @media (max-width: 60rem) {
   .course-hero { height: 165lvh; }
