@@ -8,7 +8,7 @@ const write = word => { try { word ? localStorage.setItem(KEY, JSON.stringify({ 
 
 export function startTie(root, t) {
   const form = root.querySelector('[data-tie]'), done = root.querySelector('[data-tied]'), text = root.querySelector('[data-tied-text]'), foot = document.querySelector('[data-word]');
-  let walk = null;
+  let walk = null, flying = false;
 
   function show(word) {
     form.hidden = !!word; done.hidden = !word;
@@ -37,9 +37,11 @@ export function startTie(root, t) {
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (flying) return;
+    flying = true;
     const word = new FormData(form).get('word');
     write(word);
-    await fly();
+    try { await fly(); } finally { flying = false; }
     show(word);
     done.focus({ preventScroll: true });
   });

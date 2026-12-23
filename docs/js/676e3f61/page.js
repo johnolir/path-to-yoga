@@ -1,10 +1,10 @@
 // En-tête, menu, et ce qui s'anime une fois arrivé à l'écran.
 export function startHeader() {
-  const header = document.querySelector('[data-header]'), button = document.querySelector('[data-menu]'), walk = document.querySelector('.is-live [data-walk]');
+  const header = document.querySelector('[data-header]'), button = document.querySelector('[data-menu]'), walk = document.querySelector('[data-walk]');
   let last = scrollY;
   const menu = open => { header.classList.toggle('menu-open', open); button.setAttribute('aria-expanded', open); };
   const onScroll = () => {
-    const y = scrollY, walking = walk && y < walk.offsetHeight - innerHeight * .98;
+    const y = scrollY, walking = walk?.closest('.is-live') && y < walk.offsetHeight - innerHeight * .98;
     header.classList.toggle('is-solid', !walking && y > 40);
     if (Math.abs(y - last) < 6) return;
     header.classList.toggle('is-away', !walking && y > last && y > 300 && !header.classList.contains('menu-open'));

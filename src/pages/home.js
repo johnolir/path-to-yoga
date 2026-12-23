@@ -44,7 +44,7 @@ ${stops.map((s, i) => s + (sayings[i] ?? '')).join('\n')}
 
 // Avant le premier affichage : on ne choisit la marche animée que si l'appareil peut (vraie carte graphique) et veut,
 // et on demande tout de suite ses peintures, en petit sur téléphone. Placé avant la feuille de style, sinon il l'attend.
-const live = base => `<script>(function(d,s){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}))return;d.classList.add('is-live');d.dataset.art=s;['plants'+s,'walk'+s,'mat'].forEach(function(n){var i=new Image();i.fetchPriority='high';i.src='${base}assets/scene/'+n+'.webp'})})(document.documentElement,Math.min(innerWidth,innerHeight)<560?'-s':'')</script>`;
+const live = base => `<script>(function(d,s){if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerHeight<300||!document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}))return;d.classList.add('is-live');d.dataset.art=s;['plants'+s,'walk'+s,'mat'].forEach(function(n){var i=new Image();i.fetchPriority='high';i.src='${base}assets/scene/'+n+'.webp'})})(document.documentElement,Math.min(innerWidth,innerHeight)<560?'-s':'')</script>`;
 
 export function homePage(t, ctx) {
   return layout(t, ctx, { page: 'home', title: t.home.title, description: t.home.description, head: live(ctx.base), scripts: ['main.js'], body: [walk, nicole, finder, trails, teaser, community, faq, catalogData].map(part => part(t, ctx)).join('\n') });

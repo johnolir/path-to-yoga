@@ -10,6 +10,7 @@ const walkCell = c => [(c % 8) / 8, Math.floor(c / 8) / 4, (c % 8) / 8 + .125, M
 const poseCell = c => [(c % 4) / 4, Math.floor(c / 4) / 2, (c % 4) / 4 + .25, Math.floor(c / 4) / 2 + .5];
 const extraCell = c => [(c % 4) / 4, Math.floor(c / 4) / 4, (c % 4) / 4 + .25, Math.floor(c / 4) / 4 + .25];
 const FEET = { wide: .9, tall: .95 };       // où se posent les pieds aux arrêts, en hauteur d'écran
+const MIN_HEIGHT = 300;                     // en dessous (zoom à 400 %), les textes ne tiennent plus : pages illustrées
 const FOLLOW = .85;                         // sur téléphone, la caméra garde la marcheuse dans le cadre
 const POSE_METRES = 512 / 235;              // une case de posture fait 512 px, à 235 px par mètre
 
@@ -32,10 +33,13 @@ export async function startWalk(root, base) {
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
   const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, moved: 0, start: 0, last: 0, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
 
   function measure() {
-    view.w = stage.clientWidth; view.h = stage.clientHeight; view.tall = view.w <= 960 && view.h > view.w;
+    if (now.over) return;
+    view.w = stage.clientWidth; view.h = stage.clientHeight;
+    if (view.h < MIN_HEIGHT) return giveUp();
+    view.tall = view.w <= 960 && view.h > view.w;
     const s = Math.min(devicePixelRatio || 1, 1.5) * view.scale;
     scene.resize(view.w * s, view.h * s);
     view.unit = s;
@@ -157,7 +161,7 @@ export async function startWalk(root, base) {
   }
 
   const run = () => {
-    const go = now.visible && !document.hidden;
+    const go = now.visible && !document.hidden && !now.over;
     if (go && !now.running) { cancelAnimationFrame(now.next); now.last = 0; now.next = requestAnimationFrame(tick); }
     now.running = go;
   };
@@ -171,7 +175,14 @@ export async function startWalk(root, base) {
     const i = texts.findIndex(el => el.contains(e.target));
     if (i >= 0 && openness(STOPS[i], now.p) < .9) goTo(STOPS[i].id, 'auto');
   });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); now.running = false; document.documentElement.classList.remove('is-live'); });
+  // la carte graphique lâche ou l'écran devient minuscule : on passe aux pages illustrées, au même endroit
+  function giveUp() {
+    const i = Math.max(0, STOPS.findLastIndex(s => s.from - .3 <= now.p));
+    now.over = true; now.running = false;
+    document.documentElement.classList.remove('is-live');
+    texts[i].scrollIntoView({ behavior: 'instant' });
+  }
+  canvas.addEventListener('webglcontextlost', giveUp);
 
   function goTo(id, behavior = 'smooth') {
     const s = STOPS.find(x => x.id === id), top = root.getBoundingClientRect().top + scrollY;
