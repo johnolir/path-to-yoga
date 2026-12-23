@@ -68,7 +68,7 @@ export function plant(tree, quality) {
     add(s, x, ground(x, s) - .15, h, h, treeTex(pick[0]), .012, STANDING, s, pick[1]);
   }
   for (let i = 0; i < 16; i++) { // la neige garde quelques arbres près du chemin
-    const s = 50 + i * 1.25 + rand() * 2, x = pathX(s) + (i % 2 ? 1 : -1) * (6 + rand() * 9), h = 4.4 + rand() * 2.6, pine = rand() < .3;
+    const s = 50 + i * 1.25 + rand() * 2, away = 6 + rand() * 9, h = 4.4 + rand() * 2.6, pine = rand() < .3, x = pathX(s) + (i % 2 ? 1 : -1) * (pine ? away + 5 : away); // un sapin trop près cacherait le menu
     add(s, x, ground(x, s) - .15, h, h, treeTex(pine ? 3 : 4), .012, STANDING, s, pine ? [1.1, 1.1, 1.22] : [1, 1, 1]);
   }
   const BUSH = { summer: [[0, [1, 1, 1]], [1, [1, 1, 1]]], autumn: [[2, [1.05, .86, .72]], [2, [1.02, .72, .62]]], winter: [[1, [1.06, 1.12, 1.22]]], spring: [[0, [1.04, 1.06, .95]], [1, [1.16, .98, .96]]] };

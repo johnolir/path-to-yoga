@@ -111,11 +111,13 @@ export async function startWalk(root, base) {
     if (Math.abs(walked) < .002) now.phase = mix(now.phase, Math.round(now.phase * 2) / 2, 1 - Math.exp(-dt * 6)); // elle pose les pieds
 
     const main = clearing(st.active, st.open[st.active]), breath = breathing(time), b = st.open[5];
+    // elle garde les pieds dans l'image : aux arrêts, et tant qu'elle repart tout près de nous
+    const near = (1 - smooth(6.6, 9.4, st.walker - st.s)) * (1 - st.open[4]), standing = Math.max(near, STOPS[st.active].at ? st.open[st.active] : 0);
     now.pointer = now.pointer.map((v, k) => mix(v, now.aim[k], 1 - Math.exp(-dt * 3)));
     now.charm = mix(now.charm, now.charmTo, 1 - Math.exp(-dt * 5));
     const age = time - now.start;
     scene.draw({
-      s: st.s, time, unit: view.unit, aim: st.aim, foot: STOPS[st.active].at && { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: st.open[st.active] }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, time),
+      s: st.s, time, unit: view.unit, aim: st.aim, foot: { y: (view.tall ? FEET.tall : FEET.wide) * view.safe, weight: standing }, cut: main.cut, amt: 1, shift: main.shift, zoom: main.zoom, fall: st.fall, people: people(st, time),
       reveal: clamp(age / 2.6), unroll: smooth(.9, 2.5, age), breath: mix(Math.sin(time * .6) * .3, breath.level * 2 - 1, b), sunR: 1 + b * breath.level * .6,
       pointer: now.pointer, charm: now.charm > .01 ? now.charm * (view.tall ? 2 : 1.15) : 0, bloom: now.charm * .06,
     });
