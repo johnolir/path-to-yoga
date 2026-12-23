@@ -1,9 +1,7 @@
 // Les parties de la page d'accueil qui suivent la marche.
-import { esc, photo, play } from './layout.js';
+import { esc, photo, play, quoted } from './layout.js';
 import { choose, describe, results, three } from '../js/choose.js';
 import { peaks } from './ridge.js';
-
-const quote = (text, cls = '') => `<blockquote${cls ? ` class="${cls}"` : ''}><p>„${text}“</p></blockquote>`;
 
 export function nicole(t, { base }) {
   const n = t.nicole;
@@ -16,12 +14,12 @@ export function nicole(t, { base }) {
     </div>
   </div>
   <div class="wrap album">
-    <figure class="tifa">${photo('tifa', n.tifa.alt, { base, widths: [480, 960, 1500], w: 1500, h: 1000, sizes: '(max-width: 60rem) 92vw, 46vw' })}<figcaption>„${n.tifa.quote}“</figcaption></figure>
-    <figure class="road">${photo('bamboo', n.roadAlt, { base, widths: [480, 960, 1400], w: 1400, h: 1260, sizes: '(max-width: 60rem) 92vw, 32vw' })}<figcaption>${quote(n.quote, 'nicole-quote')}</figcaption></figure>
+    <figure class="tifa">${photo('tifa', n.tifa.alt, { base, widths: [480, 960, 1500], w: 1500, h: 1000, sizes: '(max-width: 60rem) 92vw, 46vw' })}<figcaption>${quoted(t, n.tifa.quote)}</figcaption></figure>
+    <figure class="road">${photo('bamboo', n.roadAlt, { base, widths: [480, 960, 1400], w: 1400, h: 1260, sizes: '(max-width: 60rem) 92vw, 32vw' })}<figcaption><blockquote class="nicole-quote"><p>${quoted(t, n.quote)}</p></blockquote></figcaption></figure>
     <div class="diary-intro"><h3>${n.diaryTitle}</h3><p>${n.diaryText}</p></div>
     ${n.diary.map(d => `<a class="diary diary-${d.photo}" href="https://www.youtube.com/watch?v=${d.id}" data-play="${d.id}">
       ${photo(d.photo, d.alt, { base, widths: [480, 800, 1300], w: 1300, h: d.photo === 'february' ? 1300 : d.photo === 'january' ? 936 : 1123, sizes: '(max-width: 60rem) 92vw, 34vw' })}
-      <span class="diary-text"><strong>${d.month}</strong> ${d.title}, ${t.finder.min(d.min)}</span><span class="diary-quote">„${d.quote}“</span></a>`).join('')}
+      <span class="diary-text"><strong>${d.month}</strong> ${d.title}, ${t.finder.min(d.min)}</span><span class="diary-quote">${quoted(t, d.quote)}</span></a>`).join('')}
   </div>
 </section>`;
 }
@@ -89,10 +87,10 @@ export const teaser = (t, { base, home }) => `<section class="teaser" id="course
 export function community(t, { base }) {
   const c = t.community, [id, label] = c.watch;
   return `<section class="section community" id="community" aria-labelledby="community-title">
-  <div class="wrap community-text"><h2 id="community-title">„${c.title}“</h2><p>${c.text}</p><p>${play(id, c.watch[1])}</p></div>
+  <div class="wrap community-text"><h2 id="community-title">${quoted(t, c.title)}</h2><p>${c.text}</p><p>${play(id, c.watch[1])}</p></div>
   <div class="branch-scroll"><div class="branch">
     <img class="branch-art" src="${base}assets/img/branch.webp" alt="" width="2000" height="500" loading="lazy" decoding="async">
-    <ul class="tags" aria-label="${esc(c.listLabel)}">${c.tags.map(([v, text]) => `<li><figure><blockquote lang="bg"><p>${text}</p></blockquote><figcaption>${play(v, c.source)}</figcaption></figure></li>`).join('')}</ul>
+    <ul class="tags" aria-label="${esc(c.listLabel)}">${c.tags.map(([v, text]) => `<li><figure><blockquote><p>${text}</p></blockquote><figcaption>${play(v, c.source)}</figcaption></figure></li>`).join('')}</ul>
   </div></div>
   <div class="wrap community-end"><p class="soft">${c.note}</p><a class="button" href="https://www.youtube.com/@path_to_yoga?sub_confirmation=1">${c.subscribe}</a></div>
 </section>`;
@@ -104,5 +102,5 @@ export const faq = (t, { base }) => `<section class="section faq" aria-labelledb
 </div></section>`;
 
 export const catalogData = (t, { catalog }) => `<script type="application/json" id="catalog">${JSON.stringify(catalog.map(v => ({
-  id: v.id, [t.lang]: v[t.lang], min: v.min, level: v.level, kind: v.kind, needs: v.needs, gear: v.gear, series: v.series ?? undefined, day: v.day ?? undefined, meta: describe(v, t.finder),
+  id: v.id, [t.lang]: v[t.lang], min: v.min, level: v.level, kind: v.kind, start: v.start, needs: v.needs, gear: v.gear, series: v.series ?? undefined, day: v.day ?? undefined, meta: describe(v, t.finder),
 }))).replace(/</g, '\\u003c')}</script>`;

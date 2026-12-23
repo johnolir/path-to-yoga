@@ -1,12 +1,12 @@
-import { esc, layout, play } from './layout.js';
+import { esc, layout, play, quoted } from './layout.js';
 import { catalogData, community, faq, finder, nicole, teaser, trails } from './sections.js';
 import { LENGTH } from '../js/scene/timeline.js';
 
 const SIDES = { start: 'left', first: 'left', begin: 'right', strength: 'left', stork: 'right', breath: 'left', tree: 'left' };
-const quote = (text, cite) => `<blockquote><p>„${text}“</p>${cite ? `<cite>${cite}</cite>` : ''}</blockquote>`;
+const quote = (t, text) => `<blockquote><p>${quoted(t, text)}</p></blockquote>`;
 
 function stop(id, inner, base, extra = '') {
-  return `<section class="stop stop-${id}" data-stop="${id}" data-side="${SIDES[id]}">
+  return `<section class="stop stop-${id}" id="${id}" data-stop="${id}" data-side="${SIDES[id]}">
   <div class="stop-text">${inner}</div>
   <img class="stop-picture" src="${base}assets/stills/${id}.webp" width="1280" height="800" alt="" loading="lazy" decoding="async">${extra}
 </section>`;
@@ -19,12 +19,12 @@ function walk(t, { base }) {
     stop('start', `<h1>${w.start.title}</h1><p class="lead">${w.start.text}</p>
       <p class="actions"><a class="button" href="#first" data-go="first">${w.start.go}</a><a class="button button-quiet" href="#practice">${w.start.choose}</a></p>`, base),
     chapter('first', `<p>${w.first.text}</p>`),
-    chapter('begin', `<p>${w.begin.text}</p>${quote(w.begin.quote)}`),
-    chapter('strength', `<p>${w.strength.text}</p>${quote(w.strength.quote)}`),
-    chapter('stork', `${quote(w.stork.quote)}<p>${w.stork.text}</p>`),
+    chapter('begin', `<p>${w.begin.text}</p>${quote(t, w.begin.quote)}`),
+    chapter('strength', `<p>${w.strength.text}</p>${quote(t, w.strength.quote)}`),
+    chapter('stork', `${quote(t, w.stork.quote)}<p>${w.stork.text}</p>`),
     stop('breath', `<h2>${w.breath.title}</h2><p class="when">${w.breath.when}</p><p>${w.breath.text}</p>
       <p class="breath-guide" aria-hidden="true"><span class="in">${w.breath.inhale}</span><span class="out">${w.breath.exhale}</span></p>
-      <p class="voice-text" data-voice-text>„${w.breath.voice}“</p>
+      <p class="voice-text" data-voice-text>${quoted(t, w.breath.voice)} <small>${w.breath.voiceFrom}</small></p>
       <p class="actions"><button class="button button-quiet" type="button" data-voice data-stop-label="${esc(w.breath.stop)}">${w.breath.listen}</button>${link(w.breath.video)}</p>`, base),
     stop('tree', `<h2>${w.tree.title}</h2><p class="when">${w.tree.when}</p><p>${w.tree.text}</p>
       <form data-tie><fieldset class="words"><legend>${w.tree.legend}</legend>${w.tree.words.map((x, i) => `<label><input type="radio" name="word" value="${esc(x)}"${i ? '' : ' checked'}><span>${x}</span></label>`).join('')}</fieldset>

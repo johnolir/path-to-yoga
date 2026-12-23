@@ -12,7 +12,7 @@ const { [lang]: t } = await import(`./content/${lang}.js`).catch(e => { html.cla
 const data = document.getElementById('catalog'), catalog = data ? JSON.parse(data.textContent) : [];
 
 startHeader();
-startPlayer(id => catalog.find(v => v.id === id)?.[lang]);
+startPlayer(id => t.player.titles[id] ?? catalog.find(v => v.id === id)?.[lang]);
 startFinder(catalog, t.finder, lang, base);
 startTrails(catalog, t.trails, t.finder, lang, base);
 startVoice(base);

@@ -46,6 +46,7 @@
 .breath-guide.is-in .in, .breath-guide:not(.is-in) .out { opacity: 1; }
 
 .voice-text { font-size: var(--step-1); line-height: 1.35; font-weight: 480; }
+.voice-text small { display: block; font-size: var(--step--1); font-weight: 460; color: var(--ink-soft); }
 .is-live .voice-text { display: none; }
 .is-live .voice-text.is-on { display: block; }
 .is-live .thread.is-free { opacity: 0; }

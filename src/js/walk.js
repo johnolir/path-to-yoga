@@ -167,7 +167,8 @@ export async function startWalk(root, base) {
   };
   new IntersectionObserver(([e]) => { now.visible = e.isIntersecting; run(); }).observe(stage);
   document.addEventListener('visibilitychange', run);
-  new ResizeObserver(measure).observe(stage);
+  const resized = new ResizeObserver(measure);
+  [stage, ...texts.map(el => el.firstElementChild)].forEach(el => resized.observe(el)); // un texte qui grandit (la voix) repousse aussi la peinture
   document.fonts.ready.then(measure);
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { now.aim = [e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2]; }, { passive: true });
   // au clavier, atteindre un lien d'une étape fait marcher jusqu'à elle

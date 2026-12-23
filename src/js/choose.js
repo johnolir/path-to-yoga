@@ -7,10 +7,11 @@ export const practices = catalog => catalog.filter(v => v.kind !== 'diary' && v.
 // { exact: celles qui répondent à tout, near: les plus proches quand il en manque }
 export function choose(catalog, { need, time = 'any', beginner = false }) {
   const pool = practices(catalog).filter(v => v.needs.includes(need));
-  const fits = v => TIMES[time](v.min) && (!beginner || v.level === 'beginner');
-  const exact = pool.filter(fits);
-  const near = pool.filter(v => !fits(v)).sort((a, b) =>
-    (beginner ? (b.level === 'beginner') - (a.level === 'beginner') : 0) || Math.abs(a.min - MIDDLE[time]) - Math.abs(b.min - MIDDLE[time]));
+  // start : pour tous les niveaux, mais Никол la conseille aussi aux débutants
+  const suits = v => v.level === 'beginner' ? 2 : v.start ? 1 : 0, easier = (a, b) => beginner ? suits(b) - suits(a) : 0;
+  const fits = v => TIMES[time](v.min) && (!beginner || suits(v) > 0);
+  const exact = pool.filter(fits).sort(easier);
+  const near = pool.filter(v => !fits(v)).sort((a, b) => easier(a, b) || Math.abs(a.min - MIDDLE[time]) - Math.abs(b.min - MIDDLE[time]));
   return { exact, near };
 }
 

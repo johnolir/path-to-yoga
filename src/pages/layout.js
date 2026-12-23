@@ -2,9 +2,16 @@
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const attrs = o => Object.entries(o).filter(([, v]) => v !== false && v != null).map(([k, v]) => v === true ? ` ${k}` : ` ${k}="${esc(v)}"`).join('');
 
+// les guillemets de la langue de la page
+export const quoted = (t, s) => t.lang === 'bg' ? `„${s}“` : `“${s}”`;
+
+// Typographie : un nombre reste avec son unité, et en bulgare un mot d'une lettre ne finit pas une ligne.
+const UNIT = /(\d) (?=(?:мин|min|ч|h|дни|days)(?!\p{L}))/gu, SHORT = /(?<!\p{L})([авикосу]) (?=[\p{L}„])/giu;
+export const tidy = html => html.replace(/<script[\s\S]*?<\/script>|>[^<>]+</g, part => part[0] === '<' ? part : part.replace(UNIT, '$1\u00a0').replace(SHORT, '$1\u00a0'));
+
 // un bouton qui lance une vidéo ; sans JavaScript, c'est un simple lien vers YouTube
 export const play = (id, label, { cls = 'text-link', meta = '', series } = {}) =>
-  `<a${attrs({ class: cls, href: `https://www.youtube.com/watch?v=${id}`, 'data-play': id, 'data-series': series })}>${label}${meta ? ` <small>${meta}</small>` : ''}</a>`;
+  `<a${attrs({ class: cls, href: `https://www.youtube.com/watch?v=${id}`, 'data-play': id, 'data-series': series })}>${label}${meta ? `<small> ${meta}</small>` : ''}</a>`;
 
 export const photo = (name, alt, { sizes = '100vw', widths = [480, 960, 1600], w, h, cls, lazy = true, base }) =>
   `<img${attrs({ class: cls, src: `${base}assets/photos/${name}-${widths[1] ?? widths[0]}.webp`, srcset: widths.map(x => `${base}assets/photos/${name}-${x}.webp ${x}w`).join(', '), sizes, width: w, height: h, alt, loading: lazy ? 'lazy' : 'eager', decoding: 'async' })}>`;
@@ -31,7 +38,7 @@ function footer(t) {
   return `
 <footer class="footer" id="contact">
   <div class="wrap">
-    <p class="footer-namaste" lang="bg">Намасте</p>
+    <p class="footer-namaste">${f.namaste}</p>
     <p class="footer-smile">${f.smile}</p>
     <p class="footer-word" data-word hidden></p>
     <div class="footer-row">
@@ -50,7 +57,7 @@ const player = t => `
 
 export function layout(t, ctx, { page, title, description, body, head = '', scripts }) {
   const { base, version, other, modules } = ctx;
-  return `<!doctype html>
+  return tidy(`<!doctype html>
 <html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
@@ -62,7 +69,7 @@ export function layout(t, ctx, { page, title, description, body, head = '', scri
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="${t.site}assets/img/share.jpg">
+<meta property="og:image" content="${t.site}assets/img/share${t.lang === 'bg' ? '' : '-en'}.jpg">
 <link rel="alternate" hreflang="${t.other.code}" href="${other}">
 <link rel="icon" href="${base}assets/img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="${base}assets/img/icon.png">
@@ -82,5 +89,5 @@ ${player(t)}
 ${scripts.map(s => `<script type="module" src="${base}js/${version}/${s}" onerror="document.documentElement.classList.remove('is-live')"></script>`).join('\n')}
 </body>
 </html>
-`;
+`);
 }
