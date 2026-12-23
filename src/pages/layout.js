@@ -13,8 +13,9 @@ export const tidy = html => html.replace(/<script[\s\S]*?<\/script>|>[^<>]+</g, 
 export const play = (id, label, { cls = 'text-link', meta = '', series } = {}) =>
   `<a${attrs({ class: cls, href: `https://www.youtube.com/watch?v=${id}`, 'data-play': id, 'data-series': series })}>${label}${meta ? `<small> ${meta}</small>` : ''}</a>`;
 
-export const photo = (name, alt, { sizes = '100vw', widths = [480, 960, 1600], w, h, cls, lazy = true, base }) =>
-  `<img${attrs({ class: cls, src: `${base}assets/photos/${name}-${widths[1] ?? widths[0]}.webp`, srcset: widths.map(x => `${base}assets/photos/${name}-${x}.webp ${x}w`).join(', '), sizes, width: w, height: h, alt, loading: lazy ? 'lazy' : 'eager', decoding: 'async' })}>`;
+// dense : la largeur annoncée par les téléphones à 3 pixels par point, pour qu'ils prennent la taille en dessous (l'œil ne voit pas la différence, le forfait si)
+export const photo = (name, alt, { sizes = '100vw', dense, widths = [480, 960, 1600], w, h, cls, lazy = true, base }) =>
+  `<img${attrs({ class: cls, src: `${base}assets/photos/${name}-${widths[1] ?? widths[0]}.webp`, srcset: widths.map(x => `${base}assets/photos/${name}-${x}.webp ${x}w`).join(', '), sizes: dense ? `(max-width: 40rem) and (min-resolution: 2.5dppx) ${dense}, ${sizes}` : sizes, width: w, height: h, alt, loading: lazy ? 'lazy' : 'eager', decoding: 'async' })}>`;
 
 function header(t, { home, other }, page) {
   const at = hash => page === 'home' ? hash : home + hash;

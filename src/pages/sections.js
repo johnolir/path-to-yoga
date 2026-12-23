@@ -7,18 +7,18 @@ export function nicole(t, { base }) {
   const n = t.nicole;
   return `<section class="nicole" id="nicole" aria-labelledby="nicole-title">
   <div class="nicole-hero">
-    <figure class="nicole-photo">${photo('nicole', n.alt, { base, widths: [640, 1200, 2000], w: 2000, h: 1309, sizes: '(max-width: 60rem) 100vw, 68vw' })}</figure>
+    <figure class="nicole-photo">${photo('nicole', n.alt, { base, widths: [640, 1200, 2000], w: 2000, h: 1309, dense: '90vw', sizes: '(max-width: 60rem) 100vw, 68vw' })}</figure>
     <div class="nicole-text">
       <h2 id="nicole-title">${n.title}</h2>
       ${n.text.map(p => `<p>${p}</p>`).join('')}
     </div>
   </div>
   <div class="wrap album">
-    <figure class="tifa">${photo('tifa', n.tifa.alt, { base, widths: [480, 960, 1500], w: 1500, h: 1000, sizes: '(max-width: 60rem) 92vw, 46vw' })}<figcaption>${quoted(t, n.tifa.quote)}</figcaption></figure>
-    <figure class="road">${photo('bamboo', n.roadAlt, { base, widths: [480, 960, 1400], w: 1400, h: 1260, sizes: '(max-width: 60rem) 92vw, 32vw' })}<figcaption><blockquote class="nicole-quote"><p>${quoted(t, n.quote)}</p></blockquote></figcaption></figure>
+    <figure class="tifa">${photo('tifa', n.tifa.alt, { base, widths: [480, 960, 1500], w: 1500, h: 1000, dense: '72vw', sizes: '(max-width: 60rem) 92vw, 46vw' })}<figcaption>${quoted(t, n.tifa.quote)}</figcaption></figure>
+    <figure class="road">${photo('bamboo', n.roadAlt, { base, widths: [480, 960, 1400], w: 1400, h: 1260, dense: '72vw', sizes: '(max-width: 60rem) 92vw, 32vw' })}<figcaption><blockquote class="nicole-quote"><p>${quoted(t, n.quote)}</p></blockquote></figcaption></figure>
     <div class="diary-intro"><h3>${n.diaryTitle}</h3><p>${n.diaryText}</p></div>
     ${n.diary.map(d => `<a class="diary diary-${d.photo}" href="https://www.youtube.com/watch?v=${d.id}" data-play="${d.id}">
-      ${photo(d.photo, d.alt, { base, widths: [480, 800, 1300], w: 1300, h: d.photo === 'february' ? 1300 : d.photo === 'january' ? 936 : 1123, sizes: '(max-width: 60rem) 92vw, 34vw' })}
+      ${photo(d.photo, d.alt, { base, widths: [480, 800, 1300], w: 1300, h: d.photo === 'february' ? 1300 : d.photo === 'january' ? 936 : 1123, dense: '60vw', sizes: d.photo === 'february' ? '(max-width: 60rem) 68vw, 21vw' : '(max-width: 60rem) 92vw, 34vw' })}
       <span class="diary-text"><strong>${d.month}:</strong> ${d.title}, ${t.finder.min(d.min)}</span><span class="diary-quote">${quoted(t, d.quote)}</span></a>`).join('')}
   </div>
 </section>`;

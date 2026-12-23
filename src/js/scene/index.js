@@ -66,7 +66,7 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
   const spriteVao = vertexArray(gl, () => { gl.bindBuffer(gl.ARRAY_BUFFER, corners); attribute(gl, 0, 2, 2, 0); });
   const tex = { noise: noiseTexture(gl), atlas: imageTexture(gl, atlas), mat: imageTexture(gl, mat), walk: imageTexture(gl, walk) };
 
-  let W = 0, H = 0, frame, color, depth, last = null;
+  let W = 0, H = 0, wanted = null, frame, color, depth, last = null;
   function target(w, h) {
     gl.deleteFramebuffer(frame ?? null); gl.deleteTexture(color ?? null); gl.deleteRenderbuffer(depth ?? null);
     color = gl.createTexture();
@@ -128,12 +128,7 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
   const scene = {
     count: list.length + drift.length,
     addTexture(name, image) { tex[name] = imageTexture(gl, image); },
-    resize(w, h) {
-      w = max(2, round(w)); h = max(2, round(h));
-      if (w === W && h === H) return;
-      W = canvas.width = w; H = canvas.height = h;
-      target(w, h);
-    },
+    resize(w, h) { wanted = [max(2, round(w)), max(2, round(h))]; },   // changer de taille vide la toile : on attend le prochain dessin
     // position à l'écran, en fraction de la fenêtre (0..1 depuis le haut gauche)
     project(p) {
       if (!last) return null;
@@ -142,7 +137,8 @@ export function createScene(canvas, { atlas, mat, walk, quality = 1, debug = fal
     },
     hook: tree.hooks[0],
     draw(v) {
-      if (gl.isContextLost() || !W) return;
+      if (gl.isContextLost() || !wanted) return;
+      if (wanted[0] !== W || wanted[1] !== H) { [W, H] = wanted; canvas.width = W; canvas.height = H; target(W, H); }
       const L = last = lens(v), u = L.u, D = v.light ?? lightAt(u), sunD = norm([sin(D.az + .5) * .8, .55 + D.el, -.62]);
       const shared = {
         uN: 0, uMist: D.mist, uLight: D.light, uShade: D.shade, uWhite: D.white, uTime: v.time, uCamS: v.s, uCam: L.pos, uVP: L.vp, uR: L.R, uU: L.U, uSunD: sunD,

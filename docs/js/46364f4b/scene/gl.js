@@ -58,17 +58,17 @@ export function imageTexture(gl, image) {
 
 // Bruit répétable : r et g = nuages d'eau, b = grain du papier.
 export function noiseTexture(gl) {
-  const n = 256, d = new Uint8Array(n * n * 4), rand = rng(5), lattices = {};
-  const lattice = (f, c) => lattices[f + '_' + c] ??= Float32Array.from({ length: f * f }, rand);
-  const value = (x, y, f, c) => {
-    const l = lattice(f, c), u = x / n * f, v = y / n * f, i = u | 0, j = v | 0, a = u - i, b = v - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b), i1 = (i + 1) % f, j1 = (j + 1) % f;
+  const n = 256, d = new Uint8Array(n * n * 4), rand = rng(5), lattice = f => Float32Array.from({ length: f * f }, rand);
+  const octaves = () => [8, 16, 32, 64].map(lattice), red = octaves(), green = octaves(), fine = lattice(128), coarse = lattice(64);
+  const value = (l, f, x, y) => {
+    const u = x / n * f, v = y / n * f, i = u | 0, j = v | 0, a = u - i, b = v - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b), i1 = (i + 1) % f, j1 = (j + 1) % f;
     return (l[j * f + i] * (1 - s) + l[j * f + i1] * s) * (1 - t) + (l[j1 * f + i] * (1 - s) + l[j1 * f + i1] * s) * t;
   };
-  const cloud = (x, y, c) => clamp((value(x, y, 8, c) * .5 + value(x, y, 16, c) * .27 + value(x, y, 32, c) * .15 + value(x, y, 64, c) * .08 - .5) * 1.65 + .5) * 255;
+  const cloud = (o, x, y) => clamp((value(o[0], 8, x, y) * .5 + value(o[1], 16, x, y) * .27 + value(o[2], 32, x, y) * .15 + value(o[3], 64, x, y) * .08 - .5) * 1.65 + .5) * 255;
   for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i += 4) {
-    d[i] = cloud(x, y, 0);
-    d[i + 1] = cloud(x, y, 1);
-    d[i + 2] = (value(x, y, 128, 2) * .5 + value(x, y, 64, 2) * .3 + rand() * .2) * 255;
+    d[i] = cloud(red, x, y);
+    d[i + 1] = cloud(green, x, y);
+    d[i + 2] = (value(fine, 128, x, y) * .5 + value(coarse, 64, x, y) * .3 + rand() * .2) * 255;
     d[i + 3] = 255;
   }
   const t = gl.createTexture();

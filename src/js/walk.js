@@ -27,13 +27,14 @@ export async function startWalk(root, base) {
   const [atlas, walk, mat] = await Promise.all([picture(at(`plants${size}.webp`)), picture(at(`walk${size}.webp`)), picture(at('mat.webp'))]);
   const scene = createScene(canvas, { atlas, walk, mat, quality: small ? .62 : 1 });
   if (!scene) throw new Error('WebGL2 indisponible');
-  for (const [name, file] of [['pose', 'poses'], ['extras', 'extras']]) picture(at(`${file}${size}.webp`)).then(i => scene.addTexture(name, i), console.warn);
 
   const texts = STOPS.map(s => root.querySelector(`[data-stop="${s.id}"]`));
   const sayings = [...root.querySelectorAll('.saying')].map(el => ({ el, from: +el.dataset.from, to: +el.dataset.to }));
-  const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide');
+  const thread = root.querySelector('.thread'), guide = root.querySelector('.breath-guide'), player = document.querySelector('[data-player]');
   const view = { w: 0, h: 0, tall: false, scale: 1, boxes: [] };
-  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, slow: 0, frames: 0, next: 0, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+  const now = { p: 0, phase: 0, start: 0, last: 0, air: 0, still: false, swing: 0, swingSpeed: 0, frames: 0, span: 0, next: 0, pose: false, charm: 0, charmTo: 0, over: false, running: false, visible: true, pointer: [0, 0], aim: [0, 0] };
+
+  for (const [name, file] of [['pose', 'poses'], ['extras', 'extras']]) picture(at(`${file}${size}.webp`)).then(i => { scene.addTexture(name, i); now[name] = true; }, console.warn);
 
   // gros caractères, zoom : si un texte dépasse de l'écran, on passe aux pages illustrées
   const tooBig = () => texts.some(el => { const b = el.firstElementChild; return b.offsetTop < -16 || b.offsetTop + b.offsetHeight - 16 > el.offsetHeight; });
@@ -67,7 +68,7 @@ export async function startWalk(root, base) {
 
   function people(st, time) {
     // elle se dissout dans l'eau, puis la posture se peint : jamais deux corps à la fois
-    const walkerSize = { w: .975, h: 1.95, foot: .055, tex: 'walk', s: st.walker }, list = [], away = 1 - smooth(0, .58, st.posing), pose = smooth(.42, 1, st.posing);
+    const walkerSize = { w: .975, h: 1.95, foot: .055, tex: 'walk', s: st.walker }, list = [], posing = now.pose ? st.posing : 0, away = 1 - smooth(0, .58, posing), pose = smooth(.42, 1, posing);
     if (away > .01) {
       const f = ((Math.floor(now.phase * 12) % 12) + 12) % 12, waving = st.p < .42 && time % 6 < 3.2;
       const linen = waving ? WALK.wave[Math.floor(time * 7) % 6] : WALK.linen + f;
@@ -106,13 +107,14 @@ export async function startWalk(root, base) {
     frame(ms);
   }
   function frame(ms) {
-    const time = ms / 1000, dt = clamp(time - now.last || .016, 0, .1), first = !now.start;
+    const time = ms / 1000, dt = clamp(time - now.last || .016, 0, .1), first = !now.start, back = !now.last;
     now.last = time;
-    adapt(dt);                                // avant de peindre : changer de taille vide la toile
+    adapt(dt);
+    if (now.over) return;
     now.air += now.still ? 0 : dt;            // l'horloge de tout ce qui bouge seul : vent, oiseaux, souffle du soleil
     if (first) now.start = time;
     const wanted = clamp(-root.getBoundingClientRect().top / view.h, 0, LENGTH), before = now.p;
-    now.p = first ? wanted : mix(now.p, wanted, 1 - Math.exp(-dt * 7));
+    now.p = back ? wanted : mix(now.p, wanted, 1 - Math.exp(-dt * 7));
     if (Math.abs(now.p - wanted) < .0004) now.p = wanted;
 
     const st = stateAt(now.p, view.tall ? FOLLOW : 0), walked = st.walker - (now.walker ?? st.walker), steps = clamp(walked / CYCLE, -MAX_CYCLES * dt, MAX_CYCLES * dt);
@@ -158,22 +160,29 @@ export async function startWalk(root, base) {
     thread.lastElementChild.style.transform = `rotate(${now.swing.toFixed(2)}deg)`;
   }
 
-  // Si l'appareil peine, on peint un peu moins fin.
+  // Si l'appareil peine, on peint moins fin ; s'il n'y arrive toujours pas, pages illustrées.
   function adapt(dt) {
-    now.slow += dt > .04 ? 1 : 0;           // 30 images par seconde (économie d'énergie) n'est pas une panne
-    if (++now.frames < 90) return;
-    if (now.slow > 45 && view.scale > .55) { view.scale *= .8; measure(); }
-    now.slow = now.frames = 0;
+    now.frames++; now.span += dt;
+    if (now.span < 1.2) return;
+    const fps = now.frames / now.span;
+    now.frames = now.span = 0;
+    if (fps > 27) return;                     // 30 par seconde, c'est l'économie d'énergie : rien à gagner à flouter
+    if (view.scale > .55) { view.scale *= .75; measure(); } else if (fps < 12) giveUp();
   }
 
   const run = () => {
-    const go = now.visible && !document.hidden && !now.over;
+    const go = now.visible && !document.hidden && !now.over && !player.open;
     if (go && !now.running) { cancelAnimationFrame(now.next); now.last = 0; now.next = requestAnimationFrame(tick); }
     now.running = go;
   };
-  new IntersectionObserver(([e]) => { now.visible = e.isIntersecting; run(); }).observe(stage);
+  new IntersectionObserver(es => { now.visible = es.at(-1).isIntersecting; run(); }, { rootMargin: '-1px 0px' }).observe(stage);
+  new MutationObserver(run).observe(player, { attributeFilter: ['open'] });   // pendant une vidéo, le paysage se repose
   document.addEventListener('visibilitychange', run);
-  const resized = new ResizeObserver(() => { measure(); if (now.running) frame(performance.now()); });
+  const resized = new ResizeObserver(() => {
+    const h = view.h;
+    measure();
+    if (h !== view.h && now.visible && !now.over) scrollTo({ top: root.getBoundingClientRect().top + scrollY + now.p * view.h, behavior: 'instant' }); // téléphone tourné : même étape
+  });
   [stage, ...texts.map(el => el.firstElementChild)].forEach(el => resized.observe(el)); // un texte qui grandit (la voix) repousse aussi la peinture
   document.fonts.ready.then(() => { lettered = true; measure(); });
   if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { now.aim = [e.clientX / view.w * 2 - 1, 1 - e.clientY / view.h * 2]; }, { passive: true });

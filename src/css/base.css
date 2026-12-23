@@ -69,9 +69,10 @@ a:hover { text-decoration-color: currentColor; }
   .button::after { content: ''; position: absolute; inset: .25rem 2rem .25rem .3rem; z-index: -1; background: var(--paint); transition: background-color .25s var(--ease); } /* couvre les joints du masque sur les écrans à densité fractionnaire */
   .button::before { border-radius: 0; -webkit-mask-box-image: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
 }
+@supports not ((-webkit-mask-box-image: none) or (mask-border: none)) { .button::before { border-radius: 0; mask: var(--brush) center / 100% 100%; } } /* Firefox : le même coup de pinceau, un peu étiré */
 .button:hover { --paint: var(--berry-deep); }
 .button:active { transform: scale(.975); }
-.button-quiet { --paint: color-mix(in srgb, var(--apricot) 62%, var(--paper)); color: var(--ink); }
+.button-quiet { --paint: #fedfc2; color: var(--ink); }
 .button-quiet:hover { --paint: var(--apricot); }
 .text-link { font-weight: 620; color: var(--berry); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: .08em; text-underline-offset: .2em; }
 [tabindex='-1']:focus { outline: none; }

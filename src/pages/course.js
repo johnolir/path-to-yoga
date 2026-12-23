@@ -1,17 +1,18 @@
 import { esc, layout, photo, play, quoted } from './layout.js';
 
-const twin = (base, name, w, h, lazy = true) => ['-pencil', ''].map(k => `<img${k ? '' : ' class="painted"'} src="${base}assets/sketch/${name}${k}.webp" alt="" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ''} decoding="async">`).join('');
+// lazy partout : des deux dessins de l'ouverture, seul celui qu'on voit est téléchargé
+const twin = (base, name, w, h) => ['-pencil', ''].map(k => `<img${k ? '' : ' class="painted"'} src="${base}assets/sketch/${name}${k}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`).join('');
 
 const hero = (c, base) => `<div class="course-hero" data-paint-track>
   <div class="course-stage">
-    <div class="sketch-full wide" data-paint="1" data-paint-start=".34" role="img" aria-label="${esc(c.heroAlt)}">${twin(base, 'hero', 1920, 1080, false)}</div>
+    <div class="sketch-full wide" data-paint="1" data-paint-start=".34" role="img" aria-label="${esc(c.heroAlt)}">${twin(base, 'hero', 1920, 1080)}</div>
     <div class="course-title">
       <h1>${c.name}</h1>
       <p class="lead">${c.lead}</p>
       <p class="actions"><a class="button" href="#list">${c.join}</a><a class="button button-quiet" href="#taste">${c.taste}</a></p>
       <p class="draft">${c.draft}</p>
     </div>
-    <div class="sketch-full tall" data-paint="1" data-paint-start=".34" role="img" aria-label="${esc(c.heroAlt)}">${twin(base, 'hero-tall', 900, 1100, false)}</div>
+    <div class="sketch-full tall" data-paint="1" data-paint-start=".34" role="img" aria-label="${esc(c.heroAlt)}">${twin(base, 'hero-tall', 900, 1100)}</div>
   </div>
 </div>`;
 
@@ -42,7 +43,7 @@ const taste = (c, base) => {
 };
 
 // comme à la fin de ses vidéos : elle se lève, le tapis reste
-const matPhoto = (name, alt, base, cls) => photo(name, alt, { base, cls, widths: [640, 1200, 1920], w: 1920, h: 1080, sizes: '(max-width: 78rem) 100vw, 78rem' });
+const matPhoto = (name, alt, base, cls) => photo(name, alt, { base, cls, widths: [640, 1200, 1920], w: 1920, h: 1080, dense: '90vw', sizes: '(max-width: 78rem) 100vw, 78rem' });
 const teacher = (t, c, base, home) => `<section class="section teacher"><div class="wrap">
   <blockquote><p>${quoted(t, c.nicoleQuote)}</p></blockquote>
   <div class="teacher-text"><p>${c.nicoleText}</p><p><a class="text-link" href="${home}#nicole">${c.nicoleLink}</a></p></div>

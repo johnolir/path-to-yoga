@@ -69,9 +69,10 @@ a:hover { text-decoration-color: currentColor; }
   .button::after { content: ''; position: absolute; inset: .25rem 2rem .25rem .3rem; z-index: -1; background: var(--paint); transition: background-color .25s var(--ease); } /* couvre les joints du masque sur les écrans à densité fractionnaire */
   .button::before { border-radius: 0; -webkit-mask-box-image: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
 }
+@supports not ((-webkit-mask-box-image: none) or (mask-border: none)) { .button::before { border-radius: 0; mask: var(--brush) center / 100% 100%; } } /* Firefox : le même coup de pinceau, un peu étiré */
 .button:hover { --paint: var(--berry-deep); }
 .button:active { transform: scale(.975); }
-.button-quiet { --paint: color-mix(in srgb, var(--apricot) 62%, var(--paper)); color: var(--ink); }
+.button-quiet { --paint: #fedfc2; color: var(--ink); }
 .button-quiet:hover { --paint: var(--apricot); }
 .text-link { font-weight: 620; color: var(--berry); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: .08em; text-underline-offset: .2em; }
 [tabindex='-1']:focus { outline: none; }
@@ -159,7 +160,7 @@ a:hover { text-decoration-color: currentColor; }
 .wind:hover { text-decoration: underline; text-decoration-color: var(--thread); text-decoration-thickness: .12em; text-underline-offset: .35em; }
 
 /* Le fil de la мартеница : c'est lui qui montre où on en est. */
-.is-live .thread { display: block; position: absolute; z-index: 2; right: clamp(.6rem, 2.4vw, 2.6rem); bottom: 100%; width: 3.6rem; height: 130lvh; transform-origin: 50% 0; will-change: transform; pointer-events: none; transition: opacity .3s; }
+.is-live .thread { display: block; position: absolute; z-index: 2; right: clamp(.6rem, 2.4vw, 2.6rem); bottom: 100%; width: 3.6rem; height: 130lvh; transform-origin: 50% 0; will-change: transform; pointer-events: none; }
 .thread i { position: absolute; left: 50%; top: 0; bottom: 5.85rem; width: 5px; margin-left: -2.5px; border-radius: 3px; background: repeating-linear-gradient(-52deg, #c4202f 0 5px, #a51526 5px 6px, #fffaf6 6px 11px, #ddd2dc 11px 12px); }
 .thread img { position: absolute; bottom: 0; left: 50%; width: 6rem; max-width: none; margin-left: -3rem; transform-origin: 50% 0; }
 
@@ -171,7 +172,8 @@ a:hover { text-decoration-color: currentColor; }
 .voice-text small { display: block; font-size: var(--step--1); font-weight: 460; color: var(--ink-soft); }
 .is-live .voice-text { display: none; }
 .is-live .voice-text.is-on { display: block; }
-.is-live .thread.is-free { opacity: 0; }
+.thread img { transition: opacity .3s; }
+.is-live .thread.is-free img { opacity: 0; } /* la martenitsa est au cerisier, le fil continue de montrer le chemin parcouru */
 
 .words { display: flex; flex-wrap: wrap; gap: .5rem .55rem; }
 .words legend { margin-bottom: .7rem; font-weight: 620; }

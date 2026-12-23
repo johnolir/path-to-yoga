@@ -5,7 +5,6 @@ import { startTrails } from './trails.js';
 import { startVoice } from './voice.js';
 import { startList } from './list.js';
 import { startTie } from './tie.js';
-import { startWalk } from './walk.js';
 
 const html = document.documentElement, { lang } = html, { base } = document.body.dataset;
 const { [lang]: t } = await import(`./content/${lang}.js`).catch(e => { html.classList.remove('is-live'); throw e; });
@@ -24,9 +23,10 @@ const root = document.querySelector('[data-walk]');
 if (root) {
   const tie = startTie(root, t);
   if (html.classList.contains('is-live')) {
-    startWalk(root, base).then(walk => {
+    import('./walk.js').then(m => m.startWalk(root, base)).then(walk => {
       tie.attach(walk);
       document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+        if (!html.classList.contains('is-live')) return;               // pages illustrées : un lien ordinaire
         e.preventDefault(); walk.goTo(a.dataset.go);
         const title = document.querySelector(`#${a.dataset.go} h2`);   // au clavier, la suite se lit à partir de cette étape
         title.tabIndex = -1; title.focus({ preventScroll: true });

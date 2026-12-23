@@ -31,15 +31,15 @@ const css = CSS.map(f => readFileSync(join(src, 'css', f + '.css'), 'utf8')).joi
 const js = files('js'), content = under('content', files('content', f => f.endsWith('.js')));
 const version = [css, ...[...js, ...content].map(([, data]) => data)].reduce((h, data) => h.update(data), createHash('sha256')).digest('hex').slice(0, 8);
 
-// demandés d'un coup, sans attendre qu'un script découvre le suivant
-const modules = lang => [...js.map(([f]) => f), `content/${lang}.js`];
+// demandés d'un coup, sans attendre qu'un script découvre le suivant ; la page du cours n'a pas de marche
+const modules = (lang, file) => [...js.map(([f]) => f).filter(f => !(/kurs|course/.test(file) && /^(walk|scene)/.test(f))), `content/${lang}.js`];
 
 const PAGES = [
   ['index.html', homePage, bg, '', 'en/'], ['en/index.html', homePage, en, '../', '../'],
   ['kurs/index.html', coursePage, bg, '../', '../en/course/'], ['en/course/index.html', coursePage, en, '../../', '../../kurs/'],
 ];
 const pages = PAGES.map(([file, render, t, base, other]) =>
-  [file, render(t, { base, other, version, catalog, modules: modules(t.lang), home: file.startsWith('en') ? base + 'en/' : base || './' })]);
+  [file, render(t, { base, other, version, catalog, modules: modules(t.lang, file), home: file.startsWith('en') ? base + 'en/' : base || './' })]);
 
 // On n'écrit que ce qui change et on retire le reste. Tout effacer puis tout recopier remplit de doublons un dossier synchronisé (iCloud).
 const site = new Map([...under('assets', files('assets')), ...under(join('js', version), [...js, ...content]), ['site.css', css], ['.nojekyll', ''], ...pages]);
