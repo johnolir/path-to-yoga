@@ -65,11 +65,11 @@ a:hover { text-decoration-color: currentColor; }
 /* Boutons : un coup de pinceau, découpé en trois pour garder les bouts intacts. */
 .button { --paint: var(--berry); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .5rem 2.5rem .6rem 1.7rem; font-size: var(--step-0); font-weight: 620; line-height: 1.2; text-align: center; text-decoration: none; color: var(--paper); transition: transform .18s var(--ease); }
 .button::before { content: ''; position: absolute; inset: -.15rem -.4rem; z-index: -1; background: var(--paint); border-radius: .5rem; transition: background-color .25s var(--ease); }
+.button::after { content: ''; position: absolute; inset: .25rem calc(2rem - 2px) .25rem .3rem; z-index: -1; background: var(--paint); transition: background-color .25s var(--ease); } /* le mot est toujours sur du plein, et les joints du masque ne se voient pas sur les écrans à 125 ou 150 % */
 @supports (-webkit-mask-box-image: none) or (mask-border: none) {
-  .button::after { content: ''; position: absolute; inset: .25rem 2rem .25rem .3rem; z-index: -1; background: var(--paint); transition: background-color .25s var(--ease); } /* couvre les joints du masque sur les écrans à densité fractionnaire */
-  .button::before { border-radius: 0; -webkit-mask-box-image: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; mask-border: var(--brush) 30% 22% 30% 7% fill / 1.1rem 2.4rem 1.1rem .8rem; }
+  .button::before { border-radius: 0; -webkit-mask-box-image: var(--brush) 0 22% 0 7% fill / 0 2.4rem 0 .8rem; mask-border: var(--brush) 0 22% 0 7% fill / 0 2.4rem 0 .8rem; }
 }
-@supports not ((-webkit-mask-box-image: none) or (mask-border: none)) { .button::before { border-radius: 0; mask: var(--brush) center / 100% 100%; } } /* Firefox : le même coup de pinceau, un peu étiré */
+@supports not ((-webkit-mask-box-image: none) or (mask-border: none)) { .button::before { border-radius: 0; mask: var(--brush) center / 100% 100%; } .button::after { mask: linear-gradient(to left, #0000, #000 1rem); } } /* Firefox : le même coup de pinceau, un peu étiré */
 .button:hover { --paint: var(--berry-deep); }
 .button:active { transform: scale(.975); }
 .button-quiet { --paint: #fedfc2; color: var(--ink); }
